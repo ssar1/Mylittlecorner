@@ -121,6 +121,8 @@ function topics(keys) {
     return `<a href="/topics/${key}/"><h3>${esc(category.title)}</h3><p>${esc(category.description)}</p><span class="topic-arrow" aria-hidden="true">↗</span></a>`;
   }).join('')+'</div>';
 }
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1479714320872261"
+     crossorigin="anonymous"></script>
 function innerHeader(title, description, image, alt, back) {
   return `<header class="page-heading inner-heading">
     <div>${back ? `<a class="back" href="${back.href}">← ${esc(back.label)}</a>` : ''}
