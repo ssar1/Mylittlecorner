@@ -1,9 +1,13 @@
+import {createHash} from 'node:crypto';
 import {mkdir, readdir, readFile, writeFile, cp, rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const output = join(root, 'dist');
+const stylesheet = await readFile(join(root, 'assets', 'site.css'));
+const styleVersion = createHash('sha256').update(stylesheet).digest('hex').slice(0, 12);
+const stylesheetName = `site.${styleVersion}.css`;
 const config = JSON.parse(await readFile(join(root,'site.json'),'utf8'));
 const categories = {
   tech: {title:'Tech notes', description:'DevOps, infrastructure, software, and deployments.'},
@@ -82,8 +86,17 @@ function parsePost(file, source) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error(file+': use a lowercase, hyphenated filename.');
   return {...meta,slug,html:markdown(match[2])};
 }
+async function readOptionalDirectory(path, options) {
+  try {
+    return await readdir(path, options);
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+}
+
 const posts = [];
-for (const file of (await readdir(join(root,'posts'))).filter(file=>file.endsWith('.md'))) {
+for (const file of (await readOptionalDirectory(join(root,'posts'))).filter(file=>file.endsWith('.md'))) {
   posts.push(parsePost(file,await readFile(join(root,'posts',file),'utf8')));
 }
 posts.sort((a,b)=>b.date.localeCompare(a.date)||a.slug.localeCompare(b.slug));
@@ -94,7 +107,7 @@ const brand = esc(config.title);
 function page(title, description, content, active) {
   const nav = [['/','Home'],['/archive/','My tech corner'],['/hobbies/','My hobby corner'],['/about/','About & contact']];
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>${title ? esc(title)+' | ' : ''}${brand}</title><meta name="description" content="${esc(description)}"><meta name="theme-color" content="#faf5ea"><link rel="stylesheet" href="/assets/site.css"></head>
+  <title>${title ? esc(title)+' | ' : ''}${brand}</title><meta name="description" content="${esc(description)}"><meta name="theme-color" content="#faf5ea"><link rel="stylesheet" href="/assets/${stylesheetName}"></head>
   <body${active==='/'?' class="home"':''}><a class="skip" href="#main">Skip to content</a><header class="shell site-header"><a class="brand" href="/">${brand}</a><nav aria-label="Main navigation">${nav.map(([href,label])=>`<a href="${href}"${active===href?' aria-current="page"':''}>${label}</a>`).join('')}</nav></header>
   <main id="main" class="shell">${content}</main><footer class="shell footer"><a href="/">${brand}</a><span>${esc(config.footer)}</span></footer></body></html>`;
 }
@@ -128,6 +141,7 @@ async function write(path, content) {
 await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
 await cp(join(root,'assets'),join(output,'assets'),{recursive:true});
+await writeFile(join(output, 'assets', stylesheetName), stylesheet);
 await write('/',page('',config.description,`
   <section class="corner-intro">
     <div><h1>Hi, I’m glad you’re here!</h1><p>${esc(config.description)}</p>
@@ -153,7 +167,7 @@ await write('/archive/', page('My tech corner', 'DevOps, infrastructure, softwar
   </a>`, '/archive/'));
 
 async function galleryFiles(folder) {
-  return (await readdir(join(root, 'assets', folder), { withFileTypes: true }))
+  return (await readOptionalDirectory(join(root, 'assets', folder), { withFileTypes: true }))
     .filter(entry => entry.isFile() && /\.(avif|webp|png|jpe?g)$/i.test(entry.name))
     .map(entry => entry.name)
     .sort();
@@ -208,7 +222,7 @@ await write('/about/', page('About & contact', 'About me and how to get in touch
   <article class="article about-content"><div class="prose">${markdown(about)}</div>
   <section aria-labelledby="contact-heading">
     <h2 id="contact-heading">Contact</h2>
-    ${contactEmail ? `<p>Have a question about a note or something I made? <a href="mailto:${esc(encodeURI(contactEmail))}">Email me</a>.</p>` : '<p>I’ll add a way to get in touch here soon.</p>'}
+    ${contactEmail ? `<p>Have a question about a note or something I made? <a href="mailto:${esc(encodeURI(contactEmail))}">${esc(contactEmail)}</a>.</p>` : '<p>I’ll add a way to get in touch here soon.</p>'}
   </section></article>`, '/about/'));
 for (const [key,c] of Object.entries(categories)) {
   if (key === 'tech') {
