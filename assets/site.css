@@ -298,7 +298,10 @@ code{font-family:ui-monospace,monospace}
   border: 4px solid #fffaf0;
 }
 
-.home { border-top: 10px solid #496445; }
+body {
+  min-height: 100vh;
+  border-block: 10px solid #496445;
+}
 .hobby-sections {
   display: grid;
   grid-template-columns: repeat(auto-fit,minmax(min(290px,100%),1fr));
