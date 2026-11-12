@@ -145,6 +145,7 @@ async function write(path, content) {
   const parts = path.split('/').filter(Boolean);
   const folder = join(output,...parts);
   await mkdir(folder,{recursive:true});
+  await cp(join(root, 'sitemap.xml'), join(output, 'sitemap.xml'));
   await writeFile(join(folder,'index.html'),content);
 }
 
