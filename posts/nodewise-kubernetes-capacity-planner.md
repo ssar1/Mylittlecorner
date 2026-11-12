@@ -9,5 +9,3 @@ NodeWise is an interactive Kubernetes lab. Use it to compare EC2 instance sizes,
 ## Try the planner
 
 [Open the NodeWise capacity planner](/assets/nodewise/node.html)
-
-[View the source on GitHub](https://github.com/rswee/Nodewise)
