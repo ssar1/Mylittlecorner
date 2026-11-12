@@ -106,8 +106,18 @@ const postUrl = post=>'/posts/'+post.slug+'/';
 const brand = esc(config.title);
 function page(title, description, content, active) {
   const nav = [['/','Home'],['/archive/','My tech corner'],['/hobbies/','My hobby corner'],['/about/','About & contact']];
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>${title ? esc(title)+' | ' : ''}${brand}</title><meta name="description" content="${esc(description)}"><meta name="theme-color" content="#faf5ea"><link rel="stylesheet" href="/assets/${stylesheetName}"></head>
+  return `<!doctype html><html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>${title ? esc(title)+' | ' : ''}${brand}</title>
+    <meta name="description" content="${esc(description)}">
+    <meta name="theme-color" content="#faf5ea">
+    <link rel="stylesheet" href="/assets/${stylesheetName}">
+    <script async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1479714320872261"
+      crossorigin="anonymous"></script>
+  </head>
   <body${active==='/'?' class="home"':''}><a class="skip" href="#main">Skip to content</a><header class="shell site-header"><a class="brand" href="/">${brand}</a><nav aria-label="Main navigation">${nav.map(([href,label])=>`<a href="${href}"${active===href?' aria-current="page"':''}>${label}</a>`).join('')}</nav></header>
   <main id="main" class="shell">${content}</main><footer class="shell footer"><a href="/">${brand}</a><span>${esc(config.footer)}</span></footer></body></html>`;
 }
@@ -121,10 +131,6 @@ function topics(keys) {
     return `<a href="/topics/${key}/"><h3>${esc(category.title)}</h3><p>${esc(category.description)}</p><span class="topic-arrow" aria-hidden="true">↗</span></a>`;
   }).join('')+'</div>';
 }
-<link rel="stylesheet" href="/assets/${stylesheetName}">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1479714320872261"
-     crossorigin="anonymous"></script>
-</head>
 function innerHeader(title, description, image, alt, back) {
   return `<header class="page-heading inner-heading">
     <div>${back ? `<a class="back" href="${back.href}">← ${esc(back.label)}</a>` : ''}
