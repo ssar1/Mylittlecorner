@@ -140,7 +140,7 @@ async function write(path, content) {
 
 await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
-await cp(join(root, 'googleb0552bc1797860b0 (1).html.html'), join(output, 'googlec7ae78004b471a61.html'));
+await cp(join(root, 'googleb0552bc1797860b0.html'), join(output, 'googlec7ae78004b471a61.html'));
 await cp(join(root,'assets'),join(output,'assets'),{recursive:true});
 await writeFile(join(output, 'assets', stylesheetName), stylesheet);
 await write('/',page('',config.description,`
