@@ -1,36 +1,44 @@
-# My little corner
+# Little Word Garden
 
-A personal homepage with one link to your notes and projects, plus topic pages and individual post pages. The starter posts are marked as samples. Change the site name and homepage introduction in site.json. Replace assets/desk.webp with a photo of your own and update its alt text in build.mjs.
+Sight-word practice for preschool and kindergarten only.
 
-## Publish a new post
+## Files
+- index.html: page layout
+- styles.css: responsive styling
+- app.js: starter word lists, flashcards, listening game and browser progress
 
-1. Copy post-template.md to posts/my-new-post.md.
-2. Change the title, date, category, and summary at the top. Use a lowercase filename with hyphens. Use tech, frontend, aws, or design for My tech corner.
-3. Write the post under the second line of dashes. Use Markdown headings, lists, bold, code fences, links, or images.
-4. Commit the new file. On the next build the new article is linked automatically from Tech notes under My tech corner.
+No npm installation, build step, API key, paid API, database or backend is required.
 
-Each listing sorts posts by date, newest first. To include a photo, add it in assets and put a line like this in the post:
+## Cloudflare Pages: direct upload
+1. Open Cloudflare Dashboard > Workers & Pages.
+2. Choose Create application > Pages > Use direct upload (labels may vary).
+3. Name the project and upload this ZIP, or the extracted folder containing index.html.
+4. Deploy and open the provided pages.dev address.
 
-    ![A close-up of the finished earrings](/assets/my-earrings.jpg)
+index.html must be at the root of the uploaded assets. The ZIP is arranged this way already.
+Cloudflare Pages offers a Free plan; account limits apply. A purchased domain is optional.
+Direct Upload projects cannot be converted to Git integration; create a Git-integrated project instead if you want automatic deployment from the beginning.
 
-Delete the sample Markdown files from posts when you are ready to replace them.
+## Git-based hosting
+Commit these files at the repository root. Select no framework, no build command, and the repository root as the publish/output directory. Host-specific field names vary. This also works with ordinary static web hosting.
 
-## Preview locally
+## Run locally
+Open index.html in a browser, or use Python from this folder:
 
-Run node build.mjs with Node.js 20 or newer, then serve dist with a static server. For example, run python3 -m http.server 8000 --directory dist and visit http://localhost:8000. The site uses paths from the domain root.
+    python3 -m http.server 8000
 
-## Deploy on Cloudflare Pages
+Visit http://localhost:8000. Using a local server gives browser storage a consistent origin.
 
-Connect the GitHub repo to a Pages project. Use Framework preset None, Build command node build.mjs, and Build output directory dist. Set the production branch to main or your preferred publishing branch. No npm dependencies, database, or backend are required.
+## Editing words
+The `sets` object at the top of app.js holds `pre` (preschool) and `k` (kindergarten). Each item is a word and an example sentence. Keep at least four distinct words in each set for the matching game. The current lists contain 10 and 15 words respectively and are small curated starter sets, not a full curriculum.
 
-A Git push triggers the rebuild when your Pages project has automatic deployments enabled. If you deploy by direct upload instead, run the build locally and upload the contents of dist after every change.
+## Audio and progress
+Audio uses the browser/device English speech voice. Voice availability varies; the listening game includes expandable grown-up read-aloud help. No microphone is needed. Test audio on the phones/tablets you plan to use.
+Progress is saved in localStorage on this browser and origin only. It is not an account, does not sync, and can be cleared under For grown-ups. A new domain starts with fresh progress. The app does not add analytics or collect child names. Speech handling depends on the browser and selected voice.
 
-## Add a hobby photo
+## Teaching note
+Use these activities with phonics instruction and shared reading. Practiced words are not a measure of mastery.
 
-Put a JPG, PNG, WebP, or AVIF in assets/photography for Photography, or assets/hobbies for Crochet & crafts. Commit the file and the next build adds it to the corresponding gallery. Use a descriptive filename like blue-crochet-scarf.jpg because the filename supplies the image description. No post file is needed.
-
-## About & contact
-
-Edit about.md to update your introduction. When you are ready to share a contact address, set contactEmail in site.json to the public email address you choose. The build adds the email link to About & contact.
-
-The Photography banner uses the sunset photo. To feature a different picture, change favoritePhoto in build.mjs to the filename you want from assets/photography. To change the tech banner, replace assets/tech-desk.webp and update techAlt in build.mjs.
+## Hosting references
+https://developers.cloudflare.com/pages/get-started/direct-upload/
+https://developers.cloudflare.com/pages/platform/limits/
