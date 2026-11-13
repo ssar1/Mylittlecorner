@@ -15,5 +15,3 @@ Choose your node size, enter the resource requests for one pod, and add the numb
 Extra settings let you use actual allocatable resources, change the pod limit, and account for existing workloads or DaemonSets on each node. The default system reserve and pod limit are examples, not universal defaults.
 
 This is a learning estimate. Actual scheduling also depends on affinity, taints, storage, and networking. Plan separately for node failures and availability.
-
-[Original NodeWise project](https://github.com/rswee/Nodewise)
