@@ -4,6 +4,7 @@ date: 2026-11-11
 category: tech
 summary: A sample write-up you can copy when you want to turn a problem you solved into a post.
 sample: true
+module: linux
 ---
 ## The problem
 
