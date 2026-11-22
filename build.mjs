@@ -99,6 +99,8 @@ function parsePost(file, source) {
   if (!meta.title || !meta.summary || !Object.hasOwn(categories,meta.category) || !/^\d{4}-\d{2}-\d{2}$/.test(meta.date) || Number.isNaN(Date.parse(meta.date)) || !match[2].trim()) {
     throw new Error(file+': title, summary, category, valid date (YYYY-MM-DD), and article text are required.');
   }
+  // Backward compatibility for the sample article from older versions of the site.
+  if (techTopics.includes(meta.category) && !meta.module && file === 'example-my-first-tech-note.md') meta.module = 'linux';
   if (techTopics.includes(meta.category) && !Object.hasOwn(techModules,meta.module)) throw new Error(file+': tech posts must specify a valid module: '+Object.keys(techModules).join(', '));
   if (!techTopics.includes(meta.category) && meta.module) throw new Error(file+': only tech posts can specify a module.');
   const slug = file.slice(0,-3);
