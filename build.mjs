@@ -1,3 +1,4 @@
+
 import {createHash} from 'node:crypto';
 import {mkdir, readdir, readFile, writeFile, cp, rm} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -9,6 +10,7 @@ const stylesheet = await readFile(join(root, 'assets', 'site.css'));
 const styleVersion = createHash('sha256').update(stylesheet).digest('hex').slice(0, 12);
 const stylesheetName = `site.${styleVersion}.css`;
 const config = JSON.parse(await readFile(join(root,'site.json'),'utf8'));
+
 const categories = {
   tech: {title:'Tech notes', description:'DevOps, infrastructure, software, and deployments.'},
   frontend: {title:'Frontend', description:'Building and improving the parts of a website people use.'},
@@ -21,6 +23,7 @@ const categories = {
 
 const techTopics = ['tech', 'frontend', 'aws', 'design'];
 const hobbyTopics = ['crochet', 'diy', 'discoveries'];
+
 const techModules = {
   'eks-kubernetes': {title:'EKS / Kubernetes', icon:'☸', description:'Pods, Deployments, Services, clusters, and troubleshooting.'},
   'rabbitmq': {title:'RabbitMQ', icon:'✉', description:'Exchanges, queues, federation, and quorum queues.'},
@@ -35,95 +38,197 @@ const techModules = {
   'security': {title:'Security & TLS', icon:'♢', description:'Certificates, SSL/TLS, access controls, and vulnerabilities.'},
   'linux': {title:'Linux & Troubleshooting', icon:'⌘', description:'Commands, debugging, server operations, and incident notes.'}
 };
+
 const moduleFor = post => post.module;
 const moduleUrl = key => '/topics/tech/' + key + '/';
 
+const esc = value => String(value).replace(/[&<>"']/g, char => ({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+}[char]));
 
-const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 function safeLink(value) {
-  if (/^https?:\/\//i.test(value) || /^\/(?![\\/])[\w./%#?-]*$/.test(value) || /^#[\w-]+$/.test(value)) return esc(value);
-  throw new Error('Use an https URL or a path beginning with / for links and pictures: '+value);
+  if (/^https?:\/\//i.test(value) ||
+      /^\/(?![\\/])[\w./%#?-]*$/.test(value) ||
+      /^#[\w-]+$/.test(value)) {
+    return esc(value);
+  }
+  throw new Error(
+    'Use an https URL or a path beginning with / for links and pictures: ' + value
+  );
 }
+
 function inline(value) {
   const token = /(!?)\[([^\]\n]+)\]\(([^\s)]+)\)|`([^`]+)`|\*\*([^*]+)\*\*/g;
   let html = '', cursor = 0;
+
   for (const m of value.matchAll(token)) {
     html += esc(value.slice(cursor,m.index));
+
     if (m[4]) html += '<code>'+esc(m[4])+'</code>';
     else if (m[5]) html += '<strong>'+esc(m[5])+'</strong>';
     else if (m[1]) html += '<img loading="lazy" src="'+safeLink(m[3])+'" alt="'+esc(m[2])+'">';
     else html += '<a href="'+safeLink(m[3])+'">'+esc(m[2])+'</a>';
+
     cursor = m.index + m[0].length;
   }
+
   return html + esc(value.slice(cursor));
 }
+
 function markdown(source) {
   const lines = source.trim().split(/\r?\n/);
   const blocks = [];
   let i = 0;
+
   while (i < lines.length) {
     const line = lines[i++];
     if (!line.trim()) continue;
+
     if (line.startsWith('```')) {
       const code = [];
-      while (i < lines.length && lines[i] !== '```') code.push(lines[i++]);
-      if (i === lines.length) throw new Error('A code block is missing its closing fence.');
+
+      while (i < lines.length && lines[i] !== '```') {
+        code.push(lines[i++]);
+      }
+
+      if (i === lines.length) {
+        throw new Error('A code block is missing its closing fence.');
+      }
+
       i++;
       blocks.push('<pre><code>'+esc(code.join('\n'))+'</code></pre>');
+
     } else if (/^#{1,3} /.test(line)) {
       const level = Math.min(line.indexOf(' ') + 1, 4);
-      blocks.push('<h'+level+'>'+inline(line.slice(line.indexOf(' ')+1))+'</h'+level+'>');
+      blocks.push(
+        '<h'+level+'>'+inline(line.slice(line.indexOf(' ')+1))+'</h'+level+'>'
+      );
+
     } else if (/^(- |\d+\. )/.test(line)) {
-      const ordered = /^\d/.test(line), marker = ordered ? /^\d+\. / : /^- /;
+      const ordered = /^\d/.test(line);
+      const marker = ordered ? /^\d+\. / : /^- /;
       const items = [line.replace(marker,'')];
-      while (i < lines.length && marker.test(lines[i])) items.push(lines[i++].replace(marker,''));
+
+      while (i < lines.length && marker.test(lines[i])) {
+        items.push(lines[i++].replace(marker,''));
+      }
+
       const tag = ordered ? 'ol' : 'ul';
-      blocks.push('<'+tag+'>'+items.map(item=>'<li>'+inline(item)+'</li>').join('')+'</'+tag+'>');
+      blocks.push(
+        '<'+tag+'>'+items.map(item=>'<li>'+inline(item)+'</li>').join('')+'</'+tag+'>'
+      );
+
     } else {
       const paragraph = [line];
-      while (i < lines.length && lines[i].trim() && !/^(#{1,3} |\x60{3}|- |\d+\. )/.test(lines[i])) paragraph.push(lines[i++]);
+
+      while (
+        i < lines.length &&
+        lines[i].trim() &&
+        !/^(#{1,3} |\x60{3}|- |\d+\. )/.test(lines[i])
+      ) {
+        paragraph.push(lines[i++]);
+      }
+
       blocks.push('<p>'+inline(paragraph.join(' '))+'</p>');
     }
   }
+
   return blocks.join('\n');
 }
+
 function parsePost(file, source) {
   const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
-  if (!match) throw new Error(file+': copy the metadata block from post-template.md.');
+
+  if (!match) {
+    throw new Error(file+': copy the metadata block from post-template.md.');
+  }
+
   const meta = {};
+
   for (const line of match[1].split(/\r?\n/)) {
     const split = line.indexOf(':');
-    if (split === -1) throw new Error(file+': invalid metadata line '+line);
+
+    if (split === -1) {
+      throw new Error(file+': invalid metadata line '+line);
+    }
+
     meta[line.slice(0,split).trim()] = line.slice(split+1).trim();
   }
-  if (!meta.title || !meta.summary || !Object.hasOwn(categories,meta.category) || !/^\d{4}-\d{2}-\d{2}$/.test(meta.date) || Number.isNaN(Date.parse(meta.date)) || !match[2].trim()) {
-    throw new Error(file+': title, summary, category, valid date (YYYY-MM-DD), and article text are required.');
+
+  if (
+    !meta.title ||
+    !meta.summary ||
+    !Object.hasOwn(categories,meta.category) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(meta.date) ||
+    Number.isNaN(Date.parse(meta.date)) ||
+    !match[2].trim()
+  ) {
+    throw new Error(
+      file+': title, summary, category, valid date (YYYY-MM-DD), and article text are required.'
+    );
   }
-  // Older tech posts may not have a module yet. Infer one from the title and filename.
+
+  // Automatically classify older tech posts.
   if (techTopics.includes(meta.category) && !meta.module) {
     const hint = `${file} ${meta.title}`.toLowerCase();
-    if (/kubernetes|\beks\b|\bk8s\b|\bpod\b|kubectl/.test(hint)) meta.module = 'eks-kubernetes';
-    else if (/rabbitmq|\brmq\b|quorum|federation/.test(hint)) meta.module = 'rabbitmq';
-    else if (/cloudflare|workers|pages/.test(hint)) meta.module = 'cloudflare';
-    else if (/\bdns\b|domain|cname|\bmx\b/.test(hint)) meta.module = 'dns';
-    else if (/terraform|\btf\b/.test(hint)) meta.module = 'terraform';
-    else if (/docker|container/.test(hint)) meta.module = 'docker';
-    else if (/github|gitlab|pipeline|ci.cd/.test(hint)) meta.module = 'cicd';
-    else if (/datadog|monitor|observab|metric/.test(hint)) meta.module = 'monitoring';
-    else if (/tls|ssl|certificate|security/.test(hint)) meta.module = 'security';
-    else if (/load.balanc|\balb\b|\bnlb\b|vpc|network|haproxy/.test(hint)) meta.module = 'networking';
-    else if (/\baws\b|\bec2\b|\bs3\b|\biam\b/.test(hint) || meta.category === 'aws') meta.module = 'aws';
-    else meta.module = 'linux';
-    console.warn(`[tech modules] ${file}: no module provided; assigned ${meta.module}`);
+
+    if (/kubernetes|\beks\b|\bk8s\b|\bpod\b|kubectl/.test(hint))
+      meta.module = 'eks-kubernetes';
+    else if (/rabbitmq|\brmq\b|quorum|federation/.test(hint))
+      meta.module = 'rabbitmq';
+    else if (/cloudflare|workers|pages/.test(hint))
+      meta.module = 'cloudflare';
+    else if (/\bdns\b|domain|cname|\bmx\b/.test(hint))
+      meta.module = 'dns';
+    else if (/terraform|\btf\b/.test(hint))
+      meta.module = 'terraform';
+    else if (/docker|container/.test(hint))
+      meta.module = 'docker';
+    else if (/github|gitlab|pipeline|ci.cd/.test(hint))
+      meta.module = 'cicd';
+    else if (/datadog|monitor|observab|metric/.test(hint))
+      meta.module = 'monitoring';
+    else if (/tls|ssl|certificate|security/.test(hint))
+      meta.module = 'security';
+    else if (/load.balanc|\balb\b|\bnlb\b|vpc|network|haproxy/.test(hint))
+      meta.module = 'networking';
+    else if (/\baws\b|\bec2\b|\bs3\b|\biam\b/.test(hint) || meta.category === 'aws')
+      meta.module = 'aws';
+    else
+      meta.module = 'linux';
+
+    console.warn(
+      `[tech modules] ${file}: no module provided; assigned ${meta.module}`
+    );
   }
-  if (techTopics.includes(meta.category) && !Object.hasOwn(techModules,meta.module)) {
-    throw new Error(file+': invalid module "'+meta.module+'". Valid modules: '+Object.keys(techModules).join(', '));
+
+  if (
+    techTopics.includes(meta.category) &&
+    !Object.hasOwn(techModules,meta.module)
+  ) {
+    throw new Error(
+      file+': invalid module "'+meta.module+'". Valid modules: '+
+      Object.keys(techModules).join(', ')
+    );
   }
-  if (!techTopics.includes(meta.category) && meta.module) throw new Error(file+': only tech posts can specify a module.');
+
+  if (!techTopics.includes(meta.category) && meta.module) {
+    throw new Error(file+': only tech posts can specify a module.');
+  }
+
   const slug = file.slice(0,-3);
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error(file+': use a lowercase, hyphenated filename.');
+
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    throw new Error(file+': use a lowercase, hyphenated filename.');
+  }
+
   return {...meta,slug,html:markdown(match[2])};
 }
+
 async function readOptionalDirectory(path, options) {
   try {
     return await readdir(path, options);
@@ -134,16 +239,39 @@ async function readOptionalDirectory(path, options) {
 }
 
 const posts = [];
-for (const file of (await readOptionalDirectory(join(root,'posts'))).filter(file=>file.endsWith('.md'))) {
-  posts.push(parsePost(file,await readFile(join(root,'posts',file),'utf8')));
-}
-posts.sort((a,b)=>b.date.localeCompare(a.date)||a.slug.localeCompare(b.slug));
 
-const prettyDate = date=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
+for (
+  const file of (await readOptionalDirectory(join(root,'posts')))
+    .filter(file=>file.endsWith('.md'))
+) {
+  posts.push(
+    parsePost(file,await readFile(join(root,'posts',file),'utf8'))
+  );
+}
+
+posts.sort((a,b)=>
+  b.date.localeCompare(a.date)||a.slug.localeCompare(b.slug)
+);
+
+const prettyDate = date =>
+  new Intl.DateTimeFormat('en-US',{
+    month:'short',
+    day:'numeric',
+    year:'numeric',
+    timeZone:'UTC'
+  }).format(new Date(date+'T00:00:00Z'));
+
 const postUrl = post=>'/posts/'+post.slug+'/';
 const brand = esc(config.title);
+
 function page(title, description, content, active) {
-  const nav = [['/','Home'],['/archive/','My tech corner'],['/hobbies/','My hobby corner'],['/about/','About & contact']];
+  const nav = [
+    ['/','Home'],
+    ['/archive/','My tech corner'],
+    ['/hobbies/','My hobby corner'],
+    ['/about/','About & contact']
+  ];
+
   return `<!doctype html><html lang="en">
   <head>
     <meta charset="utf-8">
@@ -157,179 +285,627 @@ function page(title, description, content, active) {
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1479714320872261"
       crossorigin="anonymous"></script>
   </head>
-  <body${active==='/'?' class="home"':''}><a class="skip" href="#main">Skip to content</a><header class="shell site-header"><a class="brand" href="/">${brand}</a><nav aria-label="Main navigation">${nav.map(([href,label])=>`<a href="${href}"${active===href?' aria-current="page"':''}>${label}</a>`).join('')}</nav></header>
-  <main id="main" class="shell">${content}</main><footer class="shell footer"><a href="/">${brand}</a><span>${esc(config.footer)}</span></footer></body></html>`;
+  <body${active==='/'?' class="home"':''}>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="shell site-header">
+      <a class="brand" href="/">${brand}</a>
+      <nav aria-label="Main navigation">
+        ${nav.map(([href,label])=>
+          `<a href="${href}"${active===href?' aria-current="page"':''}>${label}</a>`
+        ).join('')}
+      </nav>
+    </header>
+    <main id="main" class="shell">${content}</main>
+    <footer class="shell footer">
+      <a href="/">${brand}</a>
+      <span>${esc(config.footer)}</span>
+    </footer>
+  </body></html>`;
 }
+
 function rows(items) {
-  if (!items.length) return '<p class="empty">There are no posts in this section yet.</p>';
-  return '<ul class="post-list">'+items.map(p=>`<li><div class="post-meta">${esc(categories[p.category].title)} <span>·</span> <time datetime="${p.date}">${prettyDate(p.date)}</time>${p.sample==='true'?' <span>·</span> Sample':''}</div><h3><a href="${postUrl(p)}">${esc(p.title)}</a></h3><p>${esc(p.summary)}</p><a class="row-arrow" href="${postUrl(p)}" aria-label="Read ${esc(p.title)}">↗</a></li>`).join('')+'</ul>';
+  if (!items.length) {
+    return '<p class="empty">There are no posts in this section yet.</p>';
+  }
+
+  return '<ul class="post-list">'+items.map(p=>`
+    <li>
+      <div class="post-meta">
+        ${esc(categories[p.category].title)}
+        <span>·</span>
+        <time datetime="${p.date}">${prettyDate(p.date)}</time>
+        ${p.sample==='true'?' <span>·</span> Sample':''}
+      </div>
+      <h3><a href="${postUrl(p)}">${esc(p.title)}</a></h3>
+      <p>${esc(p.summary)}</p>
+      <a class="row-arrow" href="${postUrl(p)}"
+         aria-label="Read ${esc(p.title)}">↗</a>
+    </li>
+  `).join('')+'</ul>';
 }
+
 function topics(keys) {
   return '<div class="topics">'+keys.map(key => {
     const category = categories[key];
-    return `<a href="/topics/${key}/"><h3>${esc(category.title)}</h3><p>${esc(category.description)}</p><span class="topic-arrow" aria-hidden="true">↗</span></a>`;
+
+    return `<a href="/topics/${key}/">
+      <h3>${esc(category.title)}</h3>
+      <p>${esc(category.description)}</p>
+      <span class="topic-arrow" aria-hidden="true">↗</span>
+    </a>`;
   }).join('')+'</div>';
 }
+
 function innerHeader(title, description, image, alt, back) {
   return `<header class="page-heading inner-heading">
-    <div>${back ? `<a class="back" href="${back.href}">← ${esc(back.label)}</a>` : ''}
-      <h1>${esc(title)}</h1>${description ? `<p>${esc(description)}</p>` : ''}
+    <div>
+      ${back ? `<a class="back" href="${back.href}">← ${esc(back.label)}</a>` : ''}
+      <h1>${esc(title)}</h1>
+      ${description ? `<p>${esc(description)}</p>` : ''}
     </div>
-    <img class="inner-photo" src="/assets/${image}" alt="${esc(alt)}" width="900" height="600">
+    <img class="inner-photo" src="/assets/${image}"
+         alt="${esc(alt)}" width="900" height="600">
   </header>`;
 }
+
+// SEARCH - Works on main page and individual module pages.
 function techSearch(moduleKey = '') {
-  return `<section class="tech-search" data-module="${esc(moduleKey)}" aria-label="Search tech articles">
-    <label for="tech-search-input">Search tech articles</label>
-    <input id="tech-search-input" type="search" placeholder="Search articles..." autocomplete="off">
-    <p class="tech-search-status" id="tech-search-status" role="status" aria-live="polite"></p>
-    <div id="tech-search-results" class="tech-search-results" hidden></div>
-  </section>`;
+  const matchingPosts = posts.filter(post =>
+    techTopics.includes(post.category) &&
+    (!moduleKey || moduleFor(post) === moduleKey)
+  );
+
+  const cards = matchingPosts.map(post => {
+    const moduleTitle = techModules[moduleFor(post)].title;
+
+    const searchable = [
+      post.title,
+      post.summary,
+      moduleTitle,
+      post.html.replace(/<[^>]+>/g, ' ')
+    ].join(' ').replace(/\s+/g, ' ').toLowerCase();
+
+    return `
+      <a class="search-result-card"
+         href="${postUrl(post)}"
+         data-search="${esc(searchable)}"
+         hidden>
+        <span class="search-result-module">${esc(moduleTitle)}</span>
+        <h3>${esc(post.title)}</h3>
+        <p>${esc(post.summary)}</p>
+      </a>`;
+  }).join('');
+
+  return `
+    <section class="tech-search" aria-label="Search tech articles">
+      <form id="tech-search-form" role="search">
+        <label for="tech-search-input">
+          ${moduleKey
+            ? 'Search ' + esc(techModules[moduleKey].title)
+            : 'Search all tech notes'}
+        </label>
+
+        <div class="tech-search-control">
+          <input id="tech-search-input"
+                 type="search"
+                 placeholder="Search articles..."
+                 autocomplete="off">
+          <button type="submit" class="tech-search-button">
+            Search
+          </button>
+        </div>
+      </form>
+
+      <p id="tech-search-status"
+         class="tech-search-status"
+         role="status"
+         aria-live="polite"></p>
+
+      <div id="tech-search-results"
+           class="tech-search-results"
+           hidden>${cards}</div>
+    </section>
+
+    <style>
+      .tech-search-control {
+        display:flex;
+        gap:10px;
+        align-items:stretch;
+      }
+      .tech-search-control input {
+        flex:1;
+        min-width:0;
+      }
+      .tech-search-button {
+        padding:0 20px;
+        border:0;
+        border-radius:12px;
+        background:#496445;
+        color:white;
+        font:inherit;
+        font-weight:600;
+        cursor:pointer;
+      }
+      .tech-search-button:hover {
+        background:#334d30;
+      }
+      #tech-browse[hidden],
+      #tech-search-results[hidden],
+      .search-result-card[hidden] {
+        display:none!important;
+      }
+      @media(max-width:480px) {
+        .tech-search-button {
+          padding:0 12px;
+        }
+      }
+    </style>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('tech-search-form');
+        const input = document.getElementById('tech-search-input');
+        const status = document.getElementById('tech-search-status');
+        const results = document.getElementById('tech-search-results');
+        const browse = document.getElementById('tech-browse');
+
+        if (!form || !input || !status || !results || !browse) return;
+
+        const cards = Array.from(
+          results.querySelectorAll('.search-result-card')
+        );
+
+        function updateSearch() {
+          const words = input.value
+            .toLowerCase()
+            .trim()
+            .split(/\\s+/)
+            .filter(Boolean);
+
+          if (!words.length) {
+            browse.hidden = false;
+            results.hidden = true;
+            status.textContent = '';
+            return;
+          }
+
+          browse.hidden = true;
+          results.hidden = false;
+
+          let total = 0;
+
+          for (const card of cards) {
+            const text = card.getAttribute('data-search') || '';
+            const matches = words.every(word => text.includes(word));
+
+            card.hidden = !matches;
+            if (matches) total++;
+          }
+
+          status.textContent = total
+            ? total + (total === 1 ? ' article found' : ' articles found')
+            : 'No matching articles found.';
+        }
+
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          updateSearch();
+        });
+
+        input.addEventListener('input', updateSearch);
+
+        const initialQuery = new URLSearchParams(
+          window.location.search
+        ).get('q');
+
+        if (initialQuery) input.value = initialQuery;
+        updateSearch();
+      });
+    </script>`;
 }
 
 const techAlt = 'A laptop and a hand-drawn diagram on a warm wood desk';
+
 function moduleCards() {
   return '<div class="module-grid">'+Object.entries(techModules).map(([key,m])=>{
-    const count = posts.filter(p=>techTopics.includes(p.category)&&moduleFor(p)===key).length;
-    return `<a class="module-card" href="${moduleUrl(key)}"><span class="module-icon" aria-hidden="true">${m.icon}</span><h2>${esc(m.title)}</h2><p>${esc(m.description)}</p><span class="module-count">${count} ${count===1?'article':'articles'} <span aria-hidden="true">↗</span></span></a>`;
+    const count = posts.filter(p=>
+      techTopics.includes(p.category)&&moduleFor(p)===key
+    ).length;
+
+    return `<a class="module-card" href="${moduleUrl(key)}">
+      <span class="module-icon" aria-hidden="true">${m.icon}</span>
+      <h2>${esc(m.title)}</h2>
+      <p>${esc(m.description)}</p>
+      <span class="module-count">
+        ${count} ${count===1?'article':'articles'}
+        <span aria-hidden="true">↗</span>
+      </span>
+    </a>`;
   }).join('')+'</div>';
 }
-
 
 async function write(path, content) {
   const parts = path.split('/').filter(Boolean);
   const folder = join(output,...parts);
+
   await mkdir(folder,{recursive:true});
-  
   await writeFile(join(folder,'index.html'),content);
 }
 
 await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
-await cp(join(root, 'sitemap.xml'), join(output, 'sitemap.xml'));
+
+await cp(join(root,'sitemap.xml'),join(output,'sitemap.xml'));
+
 await cp(
-  join(root, 'googleb0552bc1797860b0.html'),
-  join(output, 'googleb0552bc1797860b0.html')
+  join(root,'googleb0552bc1797860b0.html'),
+  join(output,'googleb0552bc1797860b0.html')
 );
-await cp(join(root,'assets'),join(output,'assets'),{recursive:true});
-await writeFile(join(output, 'assets', stylesheetName), stylesheet);
+
+await cp(join(root,'assets'),join(output,'assets'),{
+  recursive:true
+});
+
+await writeFile(
+  join(output,'assets',stylesheetName),
+  stylesheet
+);
+
+// HOME PAGE
 await write('/',page('',config.description,`
   <section class="corner-intro">
-    <div><h1>Hi, I’m glad you’re here!</h1><p>${esc(config.description)}</p>
+    <div>
+      <h1>Hi, I’m glad you’re here!</h1>
+      <p>${esc(config.description)}</p>
+
       <div class="boost">
         <div class="boost-trigger">
-          <button class="boost-button" id="boost-button" type="button"><span aria-hidden="true">✦</span> A little boost <span class="boost-invite">· Click me</span></button>
-          <span id="boost-sparkles" class="boost-sparkles" aria-hidden="true"></span>
+          <button class="boost-button" id="boost-button"
+                  type="button">
+            <span aria-hidden="true">✦</span>
+            A little boost
+            <span class="boost-invite">· Click me</span>
+          </button>
+
+          <span id="boost-sparkles"
+                class="boost-sparkles"
+                aria-hidden="true"></span>
         </div>
-        <p id="boost-message" class="boost-message" aria-live="polite"></p>
+
+        <p id="boost-message"
+           class="boost-message"
+           aria-live="polite"></p>
       </div>
     </div>
-    <img class="corner-photo" src="/assets/desk.webp" width="1180" height="787" alt="Crochet, a notebook, a laptop, and handmade earrings on a desk" fetchpriority="high">
+
+    <img class="corner-photo"
+         src="/assets/desk.webp"
+         width="1180"
+         height="787"
+         alt="Crochet, a notebook, a laptop, and handmade earrings on a desk"
+         fetchpriority="high">
   </section>
+
   <a class="learning-card" href="/archive/">
-    <div><h2><span aria-hidden="true">💻</span> My tech corner</h2><p>DevOps, infrastructure, software, and how it all gets built and deployed.</p></div>
+    <div>
+      <h2><span aria-hidden="true">💻</span> My tech corner</h2>
+      <p>DevOps, infrastructure, software, and how it all gets built and deployed.</p>
+    </div>
     <span class="learning-arrow" aria-hidden="true">→</span>
-  </a><script src="/assets/home.js" defer></script>`,'/'));
-await write('/archive/', page('My tech corner', 'DevOps, infrastructure, software, and design.', `
-  ${innerHeader('My tech corner', '', 'tech-desk.webp', techAlt)}
-  <a class="learning-card" href="/topics/tech/">
-    <div><h2>Tech notes</h2><p>DevOps, infrastructure, software, and how it all gets built and deployed.</p></div>
-    <span class="learning-arrow" aria-hidden="true">→</span>
-  </a>`, '/archive/'));
+  </a>
+
+  <script src="/assets/home.js" defer></script>
+`,'/'));
+
+// TECH CORNER
+await write('/archive/',page(
+  'My tech corner',
+  'DevOps, infrastructure, software, and design.',
+  `
+    ${innerHeader(
+      'My tech corner','','tech-desk.webp',techAlt
+    )}
+
+    <a class="learning-card" href="/topics/tech/">
+      <div>
+        <h2>Tech notes</h2>
+        <p>DevOps, infrastructure, software, and how it all gets built and deployed.</p>
+      </div>
+      <span class="learning-arrow" aria-hidden="true">→</span>
+    </a>
+  `,
+  '/archive/'
+));
 
 async function galleryFiles(folder) {
-  return (await readOptionalDirectory(join(root, 'assets', folder), { withFileTypes: true }))
-    .filter(entry => entry.isFile() && /\.(avif|webp|png|jpe?g)$/i.test(entry.name))
-    .map(entry => entry.name)
+  return (await readOptionalDirectory(
+    join(root,'assets',folder),
+    {withFileTypes:true}
+  ))
+    .filter(entry=>
+      entry.isFile() &&
+      /\.(avif|webp|png|jpe?g)$/i.test(entry.name)
+    )
+    .map(entry=>entry.name)
     .sort();
 }
 
-const photoDescription = file => file.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
-function gallery(folder, files) {
+const photoDescription = file =>
+  file.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ');
+
+function gallery(folder,files) {
   if (!files.length) return '';
-  return '<div class="hobby-gallery">'+files.map(file =>
-    `<figure><img loading="lazy" src="/assets/${folder}/${encodeURIComponent(file)}" alt="${esc(photoDescription(file))}"></figure>`
+
+  return '<div class="hobby-gallery">'+files.map(file=>
+    `<figure>
+      <img loading="lazy"
+           src="/assets/${folder}/${encodeURIComponent(file)}"
+           alt="${esc(photoDescription(file))}">
+    </figure>`
   ).join('')+'</div>';
 }
 
 const photography = await galleryFiles('photography');
 const crafts = await galleryFiles('hobbies');
 const favoritePhoto = 'sunset-over-the-ocean-with-a-bird.webp';
-const photographyBanner = photography.includes(favoritePhoto) ? favoritePhoto : photography[0];
-const hobbyBack = {href:'/hobbies/', label:'My hobby corner'};
+const photographyBanner = photography.includes(favoritePhoto)
+  ? favoritePhoto
+  : photography[0];
 
-await write('/hobbies/', page('My hobby corner', 'Photography, crochet, and crafts.', `
-  <header class="page-heading"><h1>My hobby corner</h1></header>
-  <div class="hobby-sections">
-    <a class="learning-card" href="/hobbies/photography/">
-      <div><h2>Photography</h2><p>Sunsets, flowers, and moments I wanted to keep.</p></div>
-      <span class="learning-arrow" aria-hidden="true">→</span>
-    </a>
-    <a class="learning-card" href="/hobbies/crafts/">
-      <div><h2>Crochet &amp; crafts</h2><p>Little projects I make by hand.</p></div>
-      <span class="learning-arrow" aria-hidden="true">→</span>
-    </a>
-  </div>`, '/hobbies/'));
+const hobbyBack = {href:'/hobbies/',label:'My hobby corner'};
 
-await write('/hobbies/photography/', page('Photography', 'Sunsets, flowers, and moments I wanted to keep.', `
-  ${photographyBanner
-    ? innerHeader('Photography', '', 'photography/'+encodeURIComponent(photographyBanner), photoDescription(photographyBanner), hobbyBack)
-    : '<header class="page-heading"><a class="back" href="/hobbies/">← My hobby corner</a><h1>Photography</h1></header>'}
-  ${gallery('photography', photography)}
-`, '/hobbies/'));
+await write('/hobbies/',page(
+  'My hobby corner',
+  'Photography, crochet, and crafts.',
+  `
+    <header class="page-heading">
+      <h1>My hobby corner</h1>
+    </header>
 
-await write('/hobbies/crafts/', page('Crochet & crafts', 'Little projects I make by hand.', `
-  <header class="page-heading"><a class="back" href="/hobbies/">← My hobby corner</a><h1>Crochet &amp; crafts</h1></header>
-  ${gallery('hobbies', crafts)}
-`, '/hobbies/'));
+    <div class="hobby-sections">
+      <a class="learning-card" href="/hobbies/photography/">
+        <div>
+          <h2>Photography</h2>
+          <p>Sunsets, flowers, and moments I wanted to keep.</p>
+        </div>
+        <span class="learning-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a class="learning-card" href="/hobbies/crafts/">
+        <div>
+          <h2>Crochet &amp; crafts</h2>
+          <p>Little projects I make by hand.</p>
+        </div>
+        <span class="learning-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  `,
+  '/hobbies/'
+));
+
+await write('/hobbies/photography/',page(
+  'Photography',
+  'Sunsets, flowers, and moments I wanted to keep.',
+  `
+    ${photographyBanner
+      ? innerHeader(
+          'Photography',
+          '',
+          'photography/'+encodeURIComponent(photographyBanner),
+          photoDescription(photographyBanner),
+          hobbyBack
+        )
+      : '<header class="page-heading"><a class="back" href="/hobbies/">← My hobby corner</a><h1>Photography</h1></header>'}
+
+    ${gallery('photography',photography)}
+  `,
+  '/hobbies/'
+));
+
+await write('/hobbies/crafts/',page(
+  'Crochet & crafts',
+  'Little projects I make by hand.',
+  `
+    <header class="page-heading">
+      <a class="back" href="/hobbies/">← My hobby corner</a>
+      <h1>Crochet &amp; crafts</h1>
+    </header>
+
+    ${gallery('hobbies',crafts)}
+  `,
+  '/hobbies/'
+));
 
 const about = await readFile(join(root,'about.md'),'utf8');
 const contactEmail = String(config.contactEmail ?? '').trim();
-if (contactEmail && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(contactEmail)) {
-  throw new Error('Use a valid contactEmail in site.json, or leave it blank.');
+
+if (
+  contactEmail &&
+  !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(contactEmail)
+) {
+  throw new Error(
+    'Use a valid contactEmail in site.json, or leave it blank.'
+  );
 }
-await write('/about/', page('About & contact', 'About me and how to get in touch.', `
-  ${innerHeader('About & contact', '', 'desk.webp', 'A notebook, yarn, and handmade earrings on a desk')}
-  <article class="article about-content"><div class="prose">${markdown(about)}</div>
-  <section aria-labelledby="contact-heading">
-    <h2 id="contact-heading">Contact</h2>
-    ${contactEmail ? `<p>Have a question about a note or something I made? <a href="mailto:${esc(encodeURI(contactEmail))}">${esc(contactEmail)}</a>.</p>` : '<p>I’ll add a way to get in touch here soon.</p>'}
-  </section></article>`, '/about/'));
+
+await write('/about/',page(
+  'About & contact',
+  'About me and how to get in touch.',
+  `
+    ${innerHeader(
+      'About & contact',
+      '',
+      'desk.webp',
+      'A notebook, yarn, and handmade earrings on a desk'
+    )}
+
+    <article class="article about-content">
+      <div class="prose">${markdown(about)}</div>
+
+      <section aria-labelledby="contact-heading">
+        <h2 id="contact-heading">Contact</h2>
+
+        ${contactEmail
+          ? `<p>Have a question about a note or something I made? <a href="mailto:${esc(encodeURI(contactEmail))}">${esc(contactEmail)}</a>.</p>`
+          : '<p>I’ll add a way to get in touch here soon.</p>'}
+      </section>
+    </article>
+  `,
+  '/about/'
+));
+
+// TECH MODULES
 for (const [key,c] of Object.entries(categories)) {
   if (key === 'tech') {
-    await write('/topics/tech/', page(c.title, c.description, `
-      ${innerHeader(c.title, c.description, 'tech-desk.webp', techAlt, {href:'/archive/', label:'My tech corner'})}
-      ${techSearch()}
-      <section id="tech-browse" aria-label="Tech modules">${moduleCards()}</section>
-      <script src="/assets/tech-search.js" defer></script>`, '/archive/'));
+    await write('/topics/tech/',page(
+      c.title,
+      c.description,
+      `
+        ${innerHeader(
+          c.title,
+          c.description,
+          'tech-desk.webp',
+          techAlt,
+          {href:'/archive/',label:'My tech corner'}
+        )}
+
+        ${techSearch()}
+
+        <section id="tech-browse" aria-label="Tech modules">
+          ${moduleCards()}
+        </section>
+      `,
+      '/archive/'
+    ));
+
     continue;
   }
-  await write('/topics/'+key+'/',page(c.title,c.description,`<header class="page-heading"><a class="back" href="${hobbyTopics.includes(key) ? '/hobbies/' : '/archive/'}">← ${hobbyTopics.includes(key) ? 'Hobbies' : 'My tech corner'}</a><h1>${esc(c.title)}</h1><p>${esc(c.description)}</p></header>${rows(posts.filter(p=>key === 'tech' ? techTopics.includes(p.category) : p.category===key))}`,'/archive/'));
-}
-for (const [key,m] of Object.entries(techModules)) {
-  await write(moduleUrl(key),page(m.title,m.description,`<header class="page-heading"><a class="back" href="/topics/tech/">← All tech modules</a><h1>${esc(m.title)}</h1><p>${esc(m.description)}</p></header>
-    ${techSearch(key)}
-    <section id="tech-browse" aria-label="${esc(m.title)} articles">
-      ${rows(posts.filter(p=>techTopics.includes(p.category)&&moduleFor(p)===key))}
-    </section>
-    <script src="/assets/tech-search.js" defer></script>`,'/archive/'));
-}
-for (const post of posts) {
-  await write(postUrl(post),page(post.title,post.summary,`<article class="article"><a class="back" href="${techTopics.includes(post.category) ? moduleUrl(moduleFor(post)) : '/hobbies/'}">← ${techTopics.includes(post.category) ? techModules[moduleFor(post)].title : 'My hobby corner'}</a><div class="post-meta"><time datetime="${post.date}">${prettyDate(post.date)}</time>${post.sample==='true'?' <span>·</span> Sample post':''}</div><h1>${esc(post.title)}</h1><p class="dek">${esc(post.summary)}</p><div class="prose">${post.html}</div></article>`,'/archive/'));
-}
-// A static index keeps search fast without a database or search service.
-const searchIndex = posts
-  .filter(post => techTopics.includes(post.category))
-  .map(post => ({
-    title: post.title,
-    summary: post.summary,
-    module: post.module,
-    moduleTitle: techModules[post.module].title,
-    url: postUrl(post),
-    content: post.html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
-  }));
-await writeFile(join(output, 'search-index.json'), JSON.stringify(searchIndex));
 
-const sitePaths = ['/', '/archive/', '/about/', '/hobbies/', '/hobbies/photography/', '/hobbies/crafts/', ...Object.keys(categories).map(key=>'/topics/'+key+'/'), ...Object.keys(techModules).map(moduleUrl), ...posts.map(postUrl)];
-await writeFile(join(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitePaths.map(path=>`  <url><loc>https://beepad.site${path}</loc></url>`).join('\n')}\n</urlset>\n`);
-console.log('Built '+posts.length+' posts plus homepage, archive, About, and topic pages.');
+  await write('/topics/'+key+'/',page(
+    c.title,
+    c.description,
+    `
+      <header class="page-heading">
+        <a class="back" href="${hobbyTopics.includes(key) ? '/hobbies/' : '/archive/'}">
+          ← ${hobbyTopics.includes(key) ? 'Hobbies' : 'My tech corner'}
+        </a>
+        <h1>${esc(c.title)}</h1>
+        <p>${esc(c.description)}</p>
+      </header>
+
+      ${rows(posts.filter(p=>p.category===key))}
+    `,
+    '/archive/'
+  ));
+}
+
+// INDIVIDUAL MODULE PAGES
+for (const [key,m] of Object.entries(techModules)) {
+  const modulePosts = posts.filter(p=>
+    techTopics.includes(p.category) &&
+    moduleFor(p)===key
+  );
+
+  await write(moduleUrl(key),page(
+    m.title,
+    m.description,
+    `
+      <header class="page-heading">
+        <a class="back" href="/topics/tech/">
+          ← All tech modules
+        </a>
+        <h1>${esc(m.title)}</h1>
+        <p>${esc(m.description)}</p>
+      </header>
+
+      ${techSearch(key)}
+
+      <section id="tech-browse"
+               aria-label="${esc(m.title)} articles">
+        ${rows(modulePosts)}
+      </section>
+    `,
+    '/archive/'
+  ));
+}
+
+// ARTICLE PAGES
+for (const post of posts) {
+  const isTech = techTopics.includes(post.category);
+
+  await write(postUrl(post),page(
+    post.title,
+    post.summary,
+    `
+      <article class="article">
+        <a class="back"
+           href="${isTech ? moduleUrl(moduleFor(post)) : '/hobbies/'}">
+          ← ${isTech
+            ? techModules[moduleFor(post)].title
+            : 'My hobby corner'}
+        </a>
+
+        <div class="post-meta">
+          <time datetime="${post.date}">
+            ${prettyDate(post.date)}
+          </time>
+
+          ${post.sample==='true'
+            ? ' <span>·</span> Sample post'
+            : ''}
+        </div>
+
+        <h1>${esc(post.title)}</h1>
+        <p class="dek">${esc(post.summary)}</p>
+        <div class="prose">${post.html}</div>
+      </article>
+    `,
+    '/archive/'
+  ));
+}
+
+// SEARCH INDEX (also available for future features)
+const searchIndex = posts
+  .filter(post=>techTopics.includes(post.category))
+  .map(post=>({
+    title:post.title,
+    summary:post.summary,
+    module:post.module,
+    moduleTitle:techModules[post.module].title,
+    url:postUrl(post),
+    content:post.html.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()
+  }));
+
+await writeFile(
+  join(output,'search-index.json'),
+  JSON.stringify(searchIndex)
+);
+
+// SITEMAP
+const sitePaths = [
+  '/',
+  '/archive/',
+  '/about/',
+  '/hobbies/',
+  '/hobbies/photography/',
+  '/hobbies/crafts/',
+  ...Object.keys(categories).map(key=>'/topics/'+key+'/'),
+  ...Object.keys(techModules).map(moduleUrl),
+  ...posts.map(postUrl)
+];
+
+await writeFile(
+  join(output,'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitePaths.map(path=>
+  `  <url><loc>https://beepad.site${path}</loc></url>`
+).join('\n')}
+</urlset>
+`
+);
+
+console.log(
+  'Built '+posts.length+
+  ' posts plus homepage, archive, About, and topic pages.'
+);
