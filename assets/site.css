@@ -313,3 +313,16 @@ body {
 }
 .hobby-sections .learning-card:nth-child(2) { background: #f0e6d7; }
 .hobby-sections .learning-card:nth-child(2):hover { background: #eaddc8; }
+
+/* Tech module library */
+.module-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:20px 0 50px; }
+.module-card { display:flex; flex-direction:column; align-items:flex-start; min-width:0; padding:clamp(22px,3vw,35px); background:#e9eddd; border:1px solid #d1d8c8; border-radius:20px; text-decoration:none; transition:transform .2s ease,background .2s ease; }
+.module-card:nth-child(2) { background:#f2e8dc; border-color:#e4d6c8; }
+.module-card:nth-child(3) { background:#e9edf0; border-color:#d4dce0; }
+.module-card:nth-child(4) { background:#f2eee4; border-color:#e0d8c9; }
+.module-card:hover { transform:translateY(-3px); background:#dce6d3; }
+.module-icon { display:grid; place-items:center; width:52px; height:52px; border-radius:14px; background:#fffaf0; font-size:29px; color:#425c3f; }
+.module-card h2 { font:600 clamp(23px,2.8vw,31px)/1.2 var(--serif); margin:20px 0 10px; }
+.module-card p { color:var(--muted); margin:0 0 22px; line-height:1.55; }
+.module-count { margin-top:auto; font-size:14px; font-weight:650; color:#496445; }
+@media(max-width:600px) { .module-grid { grid-template-columns:1fr; gap:13px; } .module-card { padding:22px; } }

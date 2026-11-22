@@ -2,6 +2,7 @@
 title: What is Kubernetes?
 date: 2026-11-11
 category: tech
+module: eks-kubernetes
 summary: A beginner’s note on Pods, Deployments, and how Kubernetes keeps an app running.
 ---
 
