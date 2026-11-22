@@ -99,59 +99,27 @@ function parsePost(file, source) {
   if (!meta.title || !meta.summary || !Object.hasOwn(categories,meta.category) || !/^\d{4}-\d{2}-\d{2}$/.test(meta.date) || Number.isNaN(Date.parse(meta.date)) || !match[2].trim()) {
     throw new Error(file+': title, summary, category, valid date (YYYY-MM-DD), and article text are required.');
   }
-  
-  // Automatically assign modules to older tech articles.
-  if (techTopics.includes(meta.category)) {
-    if (!meta.module) {
-      const hint = `${file} ${meta.title}`.toLowerCase();
-
-      if (/kubernetes|\beks\b|\bk8s\b|\bpod\b|\bkubectl\b/.test(hint)) {
-        meta.module = 'eks-kubernetes';
-      } else if (/rabbitmq|\brmq\b|quorum|federation/.test(hint)) {
-        meta.module = 'rabbitmq';
-      } else if (/\bdns\b|domain|cname|\bmx\b/.test(hint)) {
-        meta.module = 'dns';
-      } else if (/cloudflare|workers|pages/.test(hint)) {
-        meta.module = 'cloudflare';
-      } else if (/terraform|\btf\b/.test(hint)) {
-        meta.module = 'terraform';
-      } else if (/docker|container/.test(hint)) {
-        meta.module = 'docker';
-      } else if (/github|gitlab|pipeline|ci.cd/.test(hint)) {
-        meta.module = 'cicd';
-      } else if (/datadog|monitor|observab|metric/.test(hint)) {
-        meta.module = 'monitoring';
-      } else if (/tls|ssl|certificate|security/.test(hint)) {
-        meta.module = 'security';
-      } else if (/load.balanc|\balb\b|\bnlb\b|vpc|network|haproxy/.test(hint)) {
-        meta.module = 'networking';
-      } else if (/\baws\b|\bec2\b|\bs3\b|\biam\b/.test(hint)) {
-        meta.module = 'aws';
-      } else {
-        meta.module = 'linux';
-      }
-
-      console.warn(
-        `[tech modules] ${file}: missing module, assigned "${meta.module}".`
-      );
-    }
-
-    // Validate module name.
-    if (!Object.hasOwn(techModules, meta.module)) {
-      throw new Error(
-        `${file}: invalid tech module "${meta.module}". Valid modules: ${Object.keys(techModules).join(', ')}`
-      );
-    }
+  // Older tech posts may not have a module yet. Infer one from the title and filename.
+  if (techTopics.includes(meta.category) && !meta.module) {
+    const hint = `${file} ${meta.title}`.toLowerCase();
+    if (/kubernetes|\beks\b|\bk8s\b|\bpod\b|kubectl/.test(hint)) meta.module = 'eks-kubernetes';
+    else if (/rabbitmq|\brmq\b|quorum|federation/.test(hint)) meta.module = 'rabbitmq';
+    else if (/cloudflare|workers|pages/.test(hint)) meta.module = 'cloudflare';
+    else if (/\bdns\b|domain|cname|\bmx\b/.test(hint)) meta.module = 'dns';
+    else if (/terraform|\btf\b/.test(hint)) meta.module = 'terraform';
+    else if (/docker|container/.test(hint)) meta.module = 'docker';
+    else if (/github|gitlab|pipeline|ci.cd/.test(hint)) meta.module = 'cicd';
+    else if (/datadog|monitor|observab|metric/.test(hint)) meta.module = 'monitoring';
+    else if (/tls|ssl|certificate|security/.test(hint)) meta.module = 'security';
+    else if (/load.balanc|\balb\b|\bnlb\b|vpc|network|haproxy/.test(hint)) meta.module = 'networking';
+    else if (/\baws\b|\bec2\b|\bs3\b|\biam\b/.test(hint) || meta.category === 'aws') meta.module = 'aws';
+    else meta.module = 'linux';
+    console.warn(`[tech modules] ${file}: no module provided; assigned ${meta.module}`);
   }
-
-  // Hobby articles should not have tech modules.
-  if (!techTopics.includes(meta.category) && meta.module) {
-    throw new Error(
-      `${file}: only tech posts can specify a module.`
-    );
+  if (techTopics.includes(meta.category) && !Object.hasOwn(techModules,meta.module)) {
+    throw new Error(file+': invalid module "'+meta.module+'". Valid modules: '+Object.keys(techModules).join(', '));
   }
-
-  
+  if (!techTopics.includes(meta.category) && meta.module) throw new Error(file+': only tech posts can specify a module.');
   const slug = file.slice(0,-3);
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error(file+': use a lowercase, hyphenated filename.');
   return {...meta,slug,html:markdown(match[2])};
@@ -210,6 +178,15 @@ function innerHeader(title, description, image, alt, back) {
     <img class="inner-photo" src="/assets/${image}" alt="${esc(alt)}" width="900" height="600">
   </header>`;
 }
+function techSearch(moduleKey = '') {
+  return `<section class="tech-search" data-module="${esc(moduleKey)}" aria-label="Search tech articles">
+    <label for="tech-search-input">Search tech articles</label>
+    <input id="tech-search-input" type="search" placeholder="Search articles..." autocomplete="off">
+    <p class="tech-search-status" id="tech-search-status" role="status" aria-live="polite"></p>
+    <div id="tech-search-results" class="tech-search-results" hidden></div>
+  </section>`;
+}
+
 const techAlt = 'A laptop and a hand-drawn diagram on a warm wood desk';
 function moduleCards() {
   return '<div class="module-grid">'+Object.entries(techModules).map(([key,m])=>{
@@ -319,73 +296,39 @@ await write('/about/', page('About & contact', 'About me and how to get in touch
     ${contactEmail ? `<p>Have a question about a note or something I made? <a href="mailto:${esc(encodeURI(contactEmail))}">${esc(contactEmail)}</a>.</p>` : '<p>I’ll add a way to get in touch here soon.</p>'}
   </section></article>`, '/about/'));
 for (const [key,c] of Object.entries(categories)) {
-  
-if (key === 'tech') {
-  await write('/topics/tech/', page(
-    c.title,
-    c.description,
-    `
-    ${innerHeader(
-      c.title,
-      c.description,
-      'tech-desk.webp',
-      techAlt,
-      {href:'/archive/', label:'My tech corner'}
-    )}
-
-    <section class="tech-search">
-      <label for="tech-search-input">
-        Search my tech notes
-      </label>
-
-      <input
-        type="search"
-        id="tech-search-input"
-        placeholder="Search Kubernetes, RabbitMQ, DNS..."
-        autocomplete="off"
-      >
-
-      <p id="search-count" aria-live="polite"></p>
-
-      <div id="search-results"></div>
-    </section>
-
-    <section id="tech-modules" aria-label="Tech modules">
-      ${moduleCards()}
-    </section>
-
-    <script src="/assets/tech-search.js" defer></script>
-    `,
-    '/archive/'
-  ));
-  continue;
-}
-
- 
-  
+  if (key === 'tech') {
+    await write('/topics/tech/', page(c.title, c.description, `
+      ${innerHeader(c.title, c.description, 'tech-desk.webp', techAlt, {href:'/archive/', label:'My tech corner'})}
+      ${techSearch()}
+      <section id="tech-browse" aria-label="Tech modules">${moduleCards()}</section>
+      <script src="/assets/tech-search.js" defer></script>`, '/archive/'));
+    continue;
+  }
   await write('/topics/'+key+'/',page(c.title,c.description,`<header class="page-heading"><a class="back" href="${hobbyTopics.includes(key) ? '/hobbies/' : '/archive/'}">← ${hobbyTopics.includes(key) ? 'Hobbies' : 'My tech corner'}</a><h1>${esc(c.title)}</h1><p>${esc(c.description)}</p></header>${rows(posts.filter(p=>key === 'tech' ? techTopics.includes(p.category) : p.category===key))}`,'/archive/'));
 }
 for (const [key,m] of Object.entries(techModules)) {
-  await write(moduleUrl(key),page(m.title,m.description,`<header class="page-heading"><a class="back" href="/topics/tech/">← All tech modules</a><h1>${esc(m.title)}</h1><p>${esc(m.description)}</p></header>${rows(posts.filter(p=>techTopics.includes(p.category)&&moduleFor(p)===key))}`,'/archive/'));
+  await write(moduleUrl(key),page(m.title,m.description,`<header class="page-heading"><a class="back" href="/topics/tech/">← All tech modules</a><h1>${esc(m.title)}</h1><p>${esc(m.description)}</p></header>
+    ${techSearch(key)}
+    <section id="tech-browse" aria-label="${esc(m.title)} articles">
+      ${rows(posts.filter(p=>techTopics.includes(p.category)&&moduleFor(p)===key))}
+    </section>
+    <script src="/assets/tech-search.js" defer></script>`,'/archive/'));
 }
 for (const post of posts) {
   await write(postUrl(post),page(post.title,post.summary,`<article class="article"><a class="back" href="${techTopics.includes(post.category) ? moduleUrl(moduleFor(post)) : '/hobbies/'}">← ${techTopics.includes(post.category) ? techModules[moduleFor(post)].title : 'My hobby corner'}</a><div class="post-meta"><time datetime="${post.date}">${prettyDate(post.date)}</time>${post.sample==='true'?' <span>·</span> Sample post':''}</div><h1>${esc(post.title)}</h1><p class="dek">${esc(post.summary)}</p><div class="prose">${post.html}</div></article>`,'/archive/'));
 }
-
+// A static index keeps search fast without a database or search service.
 const searchIndex = posts
   .filter(post => techTopics.includes(post.category))
   .map(post => ({
     title: post.title,
     summary: post.summary,
-    module: techModules[post.module]?.title || 'Tech',
+    module: post.module,
+    moduleTitle: techModules[post.module].title,
     url: postUrl(post),
-    content: post.html.replace(/<[^>]*>/g, ' ')
+    content: post.html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
   }));
-
-await writeFile(
-  join(output, 'search-index.json'),
-  JSON.stringify(searchIndex)
-);
+await writeFile(join(output, 'search-index.json'), JSON.stringify(searchIndex));
 
 const sitePaths = ['/', '/archive/', '/about/', '/hobbies/', '/hobbies/photography/', '/hobbies/crafts/', ...Object.keys(categories).map(key=>'/topics/'+key+'/'), ...Object.keys(techModules).map(moduleUrl), ...posts.map(postUrl)];
 await writeFile(join(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitePaths.map(path=>`  <url><loc>https://beepad.site${path}</loc></url>`).join('\n')}\n</urlset>\n`);
