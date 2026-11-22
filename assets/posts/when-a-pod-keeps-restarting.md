@@ -4,6 +4,7 @@ date: 2026-11-11
 category: tech
 summary: A sample troubleshooting note with the commands I’d start with and what each one can tell me.
 sample: true
+module: eks-kubernetes
 ---
 When I see a pod restarting, the question I want to answer first is: **what happened just before the last restart?**
 
