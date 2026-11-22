@@ -21,6 +21,23 @@ const categories = {
 
 const techTopics = ['tech', 'frontend', 'aws', 'design'];
 const hobbyTopics = ['crochet', 'diy', 'discoveries'];
+const techModules = {
+  'eks-kubernetes': {title:'EKS / Kubernetes', icon:'☸', description:'Pods, Deployments, Services, clusters, and troubleshooting.'},
+  'rabbitmq': {title:'RabbitMQ', icon:'✉', description:'Exchanges, queues, federation, and quorum queues.'},
+  'dns': {title:'DNS & Domains', icon:'◎', description:'DNS records, domain setup, and email authentication.'},
+  'aws': {title:'AWS Cloud', icon:'☁', description:'AWS services, architecture, IAM, and cloud infrastructure.'},
+  'networking': {title:'Networking & Load Balancers', icon:'⇄', description:'VPCs, subnets, routing, ALB, NLB, and HAProxy.'},
+  'cloudflare': {title:'Cloudflare', icon:'◈', description:'Workers, Pages, DNS, security rules, and Zero Trust.'},
+  'terraform': {title:'Terraform', icon:'◆', description:'Infrastructure as code, modules, state, and workflows.'},
+  'docker': {title:'Docker & Containers', icon:'▣', description:'Dockerfiles, images, Compose, and container troubleshooting.'},
+  'cicd': {title:'CI/CD & GitHub', icon:'⑂', description:'Git, GitHub, pipelines, deployments, and automation.'},
+  'monitoring': {title:'Monitoring & Observability', icon:'◉', description:'Datadog, metrics, dashboards, logs, and alerts.'},
+  'security': {title:'Security & TLS', icon:'♢', description:'Certificates, SSL/TLS, access controls, and vulnerabilities.'},
+  'linux': {title:'Linux & Troubleshooting', icon:'⌘', description:'Commands, debugging, server operations, and incident notes.'}
+};
+const moduleFor = post => post.module;
+const moduleUrl = key => '/topics/tech/' + key + '/';
+
 
 const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 function safeLink(value) {
@@ -82,6 +99,8 @@ function parsePost(file, source) {
   if (!meta.title || !meta.summary || !Object.hasOwn(categories,meta.category) || !/^\d{4}-\d{2}-\d{2}$/.test(meta.date) || Number.isNaN(Date.parse(meta.date)) || !match[2].trim()) {
     throw new Error(file+': title, summary, category, valid date (YYYY-MM-DD), and article text are required.');
   }
+  if (techTopics.includes(meta.category) && !Object.hasOwn(techModules,meta.module)) throw new Error(file+': tech posts must specify a valid module: '+Object.keys(techModules).join(', '));
+  if (!techTopics.includes(meta.category) && meta.module) throw new Error(file+': only tech posts can specify a module.');
   const slug = file.slice(0,-3);
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error(file+': use a lowercase, hyphenated filename.');
   return {...meta,slug,html:markdown(match[2])};
@@ -141,6 +160,13 @@ function innerHeader(title, description, image, alt, back) {
   </header>`;
 }
 const techAlt = 'A laptop and a hand-drawn diagram on a warm wood desk';
+function moduleCards() {
+  return '<div class="module-grid">'+Object.entries(techModules).map(([key,m])=>{
+    const count = posts.filter(p=>techTopics.includes(p.category)&&moduleFor(p)===key).length;
+    return `<a class="module-card" href="${moduleUrl(key)}"><span class="module-icon" aria-hidden="true">${m.icon}</span><h2>${esc(m.title)}</h2><p>${esc(m.description)}</p><span class="module-count">${count} ${count===1?'article':'articles'} <span aria-hidden="true">↗</span></span></a>`;
+  }).join('')+'</div>';
+}
+
 
 async function write(path, content) {
   const parts = path.split('/').filter(Boolean);
@@ -245,12 +271,17 @@ for (const [key,c] of Object.entries(categories)) {
   if (key === 'tech') {
     await write('/topics/tech/', page(c.title, c.description, `
       ${innerHeader(c.title, c.description, 'tech-desk.webp', techAlt, {href:'/archive/', label:'My tech corner'})}
-      ${rows(posts.filter(post => techTopics.includes(post.category)))}`, '/archive/'));
+      <section aria-label="Tech modules">${moduleCards()}</section>`, '/archive/'));
     continue;
   }
   await write('/topics/'+key+'/',page(c.title,c.description,`<header class="page-heading"><a class="back" href="${hobbyTopics.includes(key) ? '/hobbies/' : '/archive/'}">← ${hobbyTopics.includes(key) ? 'Hobbies' : 'My tech corner'}</a><h1>${esc(c.title)}</h1><p>${esc(c.description)}</p></header>${rows(posts.filter(p=>key === 'tech' ? techTopics.includes(p.category) : p.category===key))}`,'/archive/'));
 }
-for (const post of posts) {
-  await write(postUrl(post),page(post.title,post.summary,`<article class="article"><a class="back" href="${techTopics.includes(post.category) ? '/topics/tech/' : '/hobbies/'}">← ${techTopics.includes(post.category) ? 'Tech notes' : 'My hobby corner'}</a><div class="post-meta"><time datetime="${post.date}">${prettyDate(post.date)}</time>${post.sample==='true'?' <span>·</span> Sample post':''}</div><h1>${esc(post.title)}</h1><p class="dek">${esc(post.summary)}</p><div class="prose">${post.html}</div></article>`,'/archive/'));
+for (const [key,m] of Object.entries(techModules)) {
+  await write(moduleUrl(key),page(m.title,m.description,`<header class="page-heading"><a class="back" href="/topics/tech/">← All tech modules</a><h1>${esc(m.title)}</h1><p>${esc(m.description)}</p></header>${rows(posts.filter(p=>techTopics.includes(p.category)&&moduleFor(p)===key))}`,'/archive/'));
 }
+for (const post of posts) {
+  await write(postUrl(post),page(post.title,post.summary,`<article class="article"><a class="back" href="${techTopics.includes(post.category) ? moduleUrl(moduleFor(post)) : '/hobbies/'}">← ${techTopics.includes(post.category) ? techModules[moduleFor(post)].title : 'My hobby corner'}</a><div class="post-meta"><time datetime="${post.date}">${prettyDate(post.date)}</time>${post.sample==='true'?' <span>·</span> Sample post':''}</div><h1>${esc(post.title)}</h1><p class="dek">${esc(post.summary)}</p><div class="prose">${post.html}</div></article>`,'/archive/'));
+}
+const sitePaths = ['/', '/archive/', '/about/', '/hobbies/', '/hobbies/photography/', '/hobbies/crafts/', ...Object.keys(categories).map(key=>'/topics/'+key+'/'), ...Object.keys(techModules).map(moduleUrl), ...posts.map(postUrl)];
+await writeFile(join(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitePaths.map(path=>`  <url><loc>https://beepad.site${path}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log('Built '+posts.length+' posts plus homepage, archive, About, and topic pages.');
