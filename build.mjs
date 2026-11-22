@@ -99,10 +99,59 @@ function parsePost(file, source) {
   if (!meta.title || !meta.summary || !Object.hasOwn(categories,meta.category) || !/^\d{4}-\d{2}-\d{2}$/.test(meta.date) || Number.isNaN(Date.parse(meta.date)) || !match[2].trim()) {
     throw new Error(file+': title, summary, category, valid date (YYYY-MM-DD), and article text are required.');
   }
-  // Backward compatibility for the sample article from older versions of the site.
-  if (techTopics.includes(meta.category) && !meta.module && file === 'example-my-first-tech-note.md') meta.module = 'linux';
-  if (techTopics.includes(meta.category) && !Object.hasOwn(techModules,meta.module)) throw new Error(file+': tech posts must specify a valid module: '+Object.keys(techModules).join(', '));
-  if (!techTopics.includes(meta.category) && meta.module) throw new Error(file+': only tech posts can specify a module.');
+  
+  // Automatically assign modules to older tech articles.
+  if (techTopics.includes(meta.category)) {
+    if (!meta.module) {
+      const hint = `${file} ${meta.title}`.toLowerCase();
+
+      if (/kubernetes|\beks\b|\bk8s\b|\bpod\b|\bkubectl\b/.test(hint)) {
+        meta.module = 'eks-kubernetes';
+      } else if (/rabbitmq|\brmq\b|quorum|federation/.test(hint)) {
+        meta.module = 'rabbitmq';
+      } else if (/\bdns\b|domain|cname|\bmx\b/.test(hint)) {
+        meta.module = 'dns';
+      } else if (/cloudflare|workers|pages/.test(hint)) {
+        meta.module = 'cloudflare';
+      } else if (/terraform|\btf\b/.test(hint)) {
+        meta.module = 'terraform';
+      } else if (/docker|container/.test(hint)) {
+        meta.module = 'docker';
+      } else if (/github|gitlab|pipeline|ci.cd/.test(hint)) {
+        meta.module = 'cicd';
+      } else if (/datadog|monitor|observab|metric/.test(hint)) {
+        meta.module = 'monitoring';
+      } else if (/tls|ssl|certificate|security/.test(hint)) {
+        meta.module = 'security';
+      } else if (/load.balanc|\balb\b|\bnlb\b|vpc|network|haproxy/.test(hint)) {
+        meta.module = 'networking';
+      } else if (/\baws\b|\bec2\b|\bs3\b|\biam\b/.test(hint)) {
+        meta.module = 'aws';
+      } else {
+        meta.module = 'linux';
+      }
+
+      console.warn(
+        `[tech modules] ${file}: missing module, assigned "${meta.module}".`
+      );
+    }
+
+    // Validate module name.
+    if (!Object.hasOwn(techModules, meta.module)) {
+      throw new Error(
+        `${file}: invalid tech module "${meta.module}". Valid modules: ${Object.keys(techModules).join(', ')}`
+      );
+    }
+  }
+
+  // Hobby articles should not have tech modules.
+  if (!techTopics.includes(meta.category) && meta.module) {
+    throw new Error(
+      `${file}: only tech posts can specify a module.`
+    );
+  }
+
+  
   const slug = file.slice(0,-3);
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error(file+': use a lowercase, hyphenated filename.');
   return {...meta,slug,html:markdown(match[2])};
