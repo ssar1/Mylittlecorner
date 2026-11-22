@@ -1,15 +1,19 @@
 ---
 title: Your post title
-date: 2026-11-11
+date: 2026-11-22
 category: tech
-summary: One sentence that tells readers what they will find.
+module: rabbitmq
+summary: One sentence about the article.
 ---
-Write your post here. Use one of these categories: tech, frontend, aws, design, crochet, diy, discoveries.
+
+# Your article title
+
+Write your post here.
 
 ## What I tried
 
-Write a few steps or add a picture.
+Share your steps and examples.
 
 ## What I learned
 
-Write what you want to remember.
+Summarize what you want to remember.
