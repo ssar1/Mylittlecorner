@@ -2,7 +2,6 @@
 title: Example: How I write a troubleshooting note
 date: 2026-11-11
 category: tech
-module: linux
 summary: A sample write-up you can copy when you want to turn a problem you solved into a post.
 sample: true
 ---

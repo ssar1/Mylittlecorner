@@ -2,7 +2,6 @@
 title: When a Kubernetes pod keeps restarting
 date: 2026-11-11
 category: tech
-module: eks-kubernetes
 summary: A sample troubleshooting note with the commands I’d start with and what each one can tell me.
 sample: true
 ---
