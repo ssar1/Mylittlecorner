@@ -2,6 +2,7 @@
 title: A simple Kubernetes node capacity planner
 date: 2026-11-12
 category: tech
+module: eks-kubernetes
 summary: Choose a node, enter your pod requests, and see how many pods fit—with the maths explained.
 ---
 How many pods can one node hold? This simple planner compares CPU requests, memory requests, and available pod slots.
