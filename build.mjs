@@ -319,12 +319,50 @@ await write('/about/', page('About & contact', 'About me and how to get in touch
     ${contactEmail ? `<p>Have a question about a note or something I made? <a href="mailto:${esc(encodeURI(contactEmail))}">${esc(contactEmail)}</a>.</p>` : '<p>I’ll add a way to get in touch here soon.</p>'}
   </section></article>`, '/about/'));
 for (const [key,c] of Object.entries(categories)) {
-  if (key === 'tech') {
-    await write('/topics/tech/', page(c.title, c.description, `
-      ${innerHeader(c.title, c.description, 'tech-desk.webp', techAlt, {href:'/archive/', label:'My tech corner'})}
-      <section aria-label="Tech modules">${moduleCards()}</section>`, '/archive/'));
-    continue;
-  }
+  
+if (key === 'tech') {
+  await write('/topics/tech/', page(
+    c.title,
+    c.description,
+    `
+    ${innerHeader(
+      c.title,
+      c.description,
+      'tech-desk.webp',
+      techAlt,
+      {href:'/archive/', label:'My tech corner'}
+    )}
+
+    <section class="tech-search">
+      <label for="tech-search-input">
+        Search my tech notes
+      </label>
+
+      <input
+        type="search"
+        id="tech-search-input"
+        placeholder="Search Kubernetes, RabbitMQ, DNS..."
+        autocomplete="off"
+      >
+
+      <p id="search-count" aria-live="polite"></p>
+
+      <div id="search-results"></div>
+    </section>
+
+    <section id="tech-modules" aria-label="Tech modules">
+      ${moduleCards()}
+    </section>
+
+    <script src="/assets/tech-search.js" defer></script>
+    `,
+    '/archive/'
+  ));
+  continue;
+}
+
+ 
+  
   await write('/topics/'+key+'/',page(c.title,c.description,`<header class="page-heading"><a class="back" href="${hobbyTopics.includes(key) ? '/hobbies/' : '/archive/'}">← ${hobbyTopics.includes(key) ? 'Hobbies' : 'My tech corner'}</a><h1>${esc(c.title)}</h1><p>${esc(c.description)}</p></header>${rows(posts.filter(p=>key === 'tech' ? techTopics.includes(p.category) : p.category===key))}`,'/archive/'));
 }
 for (const [key,m] of Object.entries(techModules)) {
@@ -333,6 +371,22 @@ for (const [key,m] of Object.entries(techModules)) {
 for (const post of posts) {
   await write(postUrl(post),page(post.title,post.summary,`<article class="article"><a class="back" href="${techTopics.includes(post.category) ? moduleUrl(moduleFor(post)) : '/hobbies/'}">← ${techTopics.includes(post.category) ? techModules[moduleFor(post)].title : 'My hobby corner'}</a><div class="post-meta"><time datetime="${post.date}">${prettyDate(post.date)}</time>${post.sample==='true'?' <span>·</span> Sample post':''}</div><h1>${esc(post.title)}</h1><p class="dek">${esc(post.summary)}</p><div class="prose">${post.html}</div></article>`,'/archive/'));
 }
+
+const searchIndex = posts
+  .filter(post => techTopics.includes(post.category))
+  .map(post => ({
+    title: post.title,
+    summary: post.summary,
+    module: techModules[post.module]?.title || 'Tech',
+    url: postUrl(post),
+    content: post.html.replace(/<[^>]*>/g, ' ')
+  }));
+
+await writeFile(
+  join(output, 'search-index.json'),
+  JSON.stringify(searchIndex)
+);
+
 const sitePaths = ['/', '/archive/', '/about/', '/hobbies/', '/hobbies/photography/', '/hobbies/crafts/', ...Object.keys(categories).map(key=>'/topics/'+key+'/'), ...Object.keys(techModules).map(moduleUrl), ...posts.map(postUrl)];
 await writeFile(join(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitePaths.map(path=>`  <url><loc>https://beepad.site${path}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log('Built '+posts.length+' posts plus homepage, archive, About, and topic pages.');
