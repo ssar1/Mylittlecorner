@@ -11,7 +11,7 @@ summary: A simple introduction to RabbitMQ and how applications communicate usin
 RabbitMQ is a **message broker**.
 
 It helps different applications communicate by sending and receiving messages.
-![RabbitMQ message flow](/assets/rabbitmq-flow.png)
+![RabbitMQ message flow](/assets/img/rabbitmq-flow.png)
 Instead of one application talking directly to another, it can send a message through RabbitMQ.
 
 ## A simple example
