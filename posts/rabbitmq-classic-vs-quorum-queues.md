@@ -8,7 +8,7 @@ summary: Understanding classic queues, classic mirrored queues, quorum queues, a
 
 # RabbitMQ Classic vs Mirrored vs Quorum Queues
 
-You can create a **Classic Queue** or a **Quorum Queue**, but there was no option for a Classic Mirrored Queue.
+While exploring RabbitMQ 4.3.2, I noticed that I could create a **Classic Queue** or a **Quorum Queue**, but there was no option for a Classic Mirrored Queue.
 
 Why?
 
@@ -38,7 +38,7 @@ In older RabbitMQ versions, classic queues could be mirrored across multiple clu
 
 For example, in a three-node cluster:
 
-- Node 1: Queue leader
+- Node 1: Queue master
 - Node 2: Queue mirror
 - Node 3: Queue mirror
 
@@ -48,7 +48,7 @@ RabbitMQ administrators could enable mirroring using policies.
 
 For example, older RabbitMQ configurations could use:
 
-                `{"ha-mode":"all","ha-sync-mode":"automatic"}`
+`{"ha-mode":"all","ha-sync-mode":"automatic"}`
 
 This policy requested mirroring across all eligible cluster nodes with automatic synchronization.
 
@@ -84,14 +84,27 @@ Quorum queues are generally recommended when replicated, highly available work q
 
 ## 4. Classic vs Mirrored vs Quorum
 
-| Feature | Classic | Classic Mirrored | Quorum |
-|---|---|---|---|
-| Supported in RabbitMQ 3.7 | Yes | Yes | No |
-| Supported in RabbitMQ 4.3 | Yes | No | Yes |
-| Replicated across nodes | No, in 4.x | Yes | Yes |
-| Replication mechanism | None | Classic mirroring | Raft |
-| High availability | No built-in replication | Legacy replication | Majority-based replication |
-| Message priorities | Supported | Supported | Not supported |
+**Classic Queue**
+
+- Supported in RabbitMQ 3.7 and 4.3
+- Does not replicate across nodes in RabbitMQ 4.x
+- Supports message priorities
+- Suitable when queue replication is not required
+
+**Classic Mirrored Queue**
+
+- Supported in older RabbitMQ 3.x releases
+- Removed in RabbitMQ 4.0
+- Replicated queue data using classic mirroring
+- Used legacy high-availability policies
+
+**Quorum Queue**
+
+- Introduced in RabbitMQ 3.8
+- Supported in RabbitMQ 4.3
+- Uses Raft consensus for replication
+- Requires a majority of configured members for availability
+- Does not support classic per-message priority queues
 
 ## 5. What Changed in RabbitMQ 4.0?
 
@@ -111,6 +124,13 @@ For applications that previously depended on classic mirrored queues, quorum que
 
 However, quorum queues have different behavior and feature support, so applications should be reviewed before migration.
 
+## 6. My RabbitMQ Docker Experiment
+
+I started RabbitMQ 4.3.2 locally using Docker.
+
+I opened the RabbitMQ Management UI and explored the available queue types.
+
+I noticed that classic queues were supported, but classic mirroring was not available.
 
 **RabbitMQ Management Dashboard**
 
@@ -118,8 +138,7 @@ However, quorum queues have different behavior and feature support, so applicati
 
 This screenshot shows the queue types available in my RabbitMQ environment.
 
-**Classic and Quorum Queues**
-
+Because my Docker environment contains only one RabbitMQ node, I can explore classic and quorum queues, but I cannot demonstrate multi-node replication or failover.
 
 ## 7. What I Learned
 
@@ -131,11 +150,9 @@ Classic mirroring was an older mechanism for replicating classic queues across n
 
 Quorum queues provide a newer, consensus-based replication mechanism.
 
-RabbitMQ 4.x continues to support `classic queues`, but `classic mirroring` has been removed.
+RabbitMQ 4.x continues to support classic queues, but classic mirroring has been removed.
 
-```
-Quorum Queues (QQ) are the go-to queue type for data safety in RabbitMQ. They provide predictable failover behaviour and higher throughput than Classic Mirrored Queues
-``` 
+**Key takeaway:** Quorum queues are the recommended choice for data safety when replicated RabbitMQ work queues are required. They provide majority-based failover rather than legacy classic mirroring.
 
 ## What's Next?
 
@@ -145,5 +162,5 @@ In my next RabbitMQ note, I'll explore how quorum queues use the Raft algorithm 
 
 - [RabbitMQ Classic Queues](https://www.rabbitmq.com/docs/classic-queues)
 - [RabbitMQ Quorum Queues](https://www.rabbitmq.com/docs/quorum-queues)
-- [Classic Queue Mirroring (Deprecated) in v3.13](https://www.rabbitmq.com/docs/3.13/ha)
+- [Classic Queue Mirroring in v3.13](https://www.rabbitmq.com/docs/3.13/ha)
 - [RabbitMQ 4.0 Release Notes](https://www.rabbitmq.com/blog/2024/08/28/rabbitmq-4.0.0-is-released)
