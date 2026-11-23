@@ -16,7 +16,7 @@ RabbitMQ removed classic queue mirroring in version 4.0, but regular classic que
 
 Let's understand the differences.
 
-## 1. What is a Classic Queue?
+##  What is a Classic Queue?
 
 A classic queue is the traditional queue type in RabbitMQ.
 
@@ -32,7 +32,7 @@ If the node hosting that queue becomes unavailable, the queue will also be unava
 
 Classic queues are useful when queue replication is not required.
 
-## 2. What is a Classic Mirrored Queue?
+## What is a Classic Mirrored Queue?
 
 In older RabbitMQ versions, classic queues could be mirrored across multiple cluster nodes.
 
@@ -58,7 +58,7 @@ RabbitMQ deprecated classic mirroring and removed it in version 4.0.
 
 **Important:** Classic mirrored queues are no longer supported in RabbitMQ 4.x.
 
-## 3. What is a Quorum Queue?
+##  What is a Quorum Queue?
 
 A quorum queue is a durable, replicated queue designed for high availability and data safety.
 
@@ -82,7 +82,7 @@ If two members fail, the queue loses its majority and becomes unavailable until 
 
 Quorum queues are generally recommended when replicated, highly available work queues are needed.
 
-## 4. Classic vs Mirrored vs Quorum
+##  Classic vs Mirrored vs Quorum
 
 **Classic Queue**
 
@@ -106,7 +106,7 @@ Quorum queues are generally recommended when replicated, highly available work q
 - Requires a majority of configured members for availability
 - Does not support classic per-message priority queues
 
-## 5. What Changed in RabbitMQ 4.0?
+## What Changed in RabbitMQ 4.0?
 
 RabbitMQ 4.0 removed classic queue mirroring.
 
@@ -124,7 +124,7 @@ For applications that previously depended on classic mirrored queues, quorum que
 
 However, quorum queues have different behavior and feature support, so applications should be reviewed before migration.
 
-## 6. My RabbitMQ Docker Experiment
+##  My RabbitMQ Docker Experiment
 
 I started RabbitMQ 4.3.2 locally using Docker.
 
@@ -140,7 +140,7 @@ This screenshot shows the queue types available in my RabbitMQ environment.
 
 Because my Docker environment contains only one RabbitMQ node, I can explore classic and quorum queues, but I cannot demonstrate multi-node replication or failover.
 
-## 7. What I Learned
+##  What I Learned
 
 The biggest lesson is that **Classic Queue and Classic Mirrored Queue are not the same thing**.
 
