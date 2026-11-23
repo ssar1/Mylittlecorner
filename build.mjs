@@ -281,6 +281,7 @@ function page(title, description, content, active) {
     <meta name="description" content="${esc(description)}">
     <meta name="theme-color" content="#faf5ea">
     <link rel="stylesheet" href="/assets/${stylesheetName}">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
     <script async
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1479714320872261"
       crossorigin="anonymous"></script>
