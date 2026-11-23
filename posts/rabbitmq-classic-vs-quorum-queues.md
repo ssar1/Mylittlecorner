@@ -154,9 +154,6 @@ RabbitMQ 4.x continues to support classic queues, but classic mirroring has been
 
 **Key takeaway:** Quorum queues are the recommended choice for data safety when replicated RabbitMQ work queues are required. They provide majority-based failover rather than legacy classic mirroring.
 
-## What's Next?
-
-In my next RabbitMQ note, I'll explore how quorum queues use the Raft algorithm and what happens when a RabbitMQ node goes down.
 
 ## References
 
