@@ -1,7 +1,9 @@
-fetch('/api/geo')
-  .then(response => {
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return response.json();
-  })
-  .then(({ country, state }) => console.log({ country, state }))
-  .catch(error => console.error('Geo check failed:', error));
+export function onRequestGet({ request }) {
+  return Response.json(
+    {
+      country: request.headers.get('CF-IPCountry'),
+      state: request.headers.get('CF-Region-Code'),
+    },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
+}
