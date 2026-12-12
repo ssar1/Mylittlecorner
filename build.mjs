@@ -3,6 +3,8 @@ import {createHash} from 'node:crypto';
 import {mkdir, readdir, readFile, writeFile, cp, rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import MarkdownIt from 'markdown-it';
+import hljs from 'highlight.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const output = join(root, 'dist');
@@ -79,65 +81,41 @@ function inline(value) {
   return html + esc(value.slice(cursor));
 }
 
-function markdown(source) {
-  const lines = source.trim().split(/\r?\n/);
-  const blocks = [];
-  let i = 0;
+const md = new MarkdownIt({
+  html: false,
+  linkify: true,
+  typographer: true,
 
-  while (i < lines.length) {
-    const line = lines[i++];
-    if (!line.trim()) continue;
-
-    if (line.startsWith('```')) {
-      const code = [];
-
-      while (i < lines.length && lines[i] !== '```') {
-        code.push(lines[i++]);
-      }
-
-      if (i === lines.length) {
-        throw new Error('A code block is missing its closing fence.');
-      }
-
-      i++;
-      blocks.push('<pre><code>'+esc(code.join('\n'))+'</code></pre>');
-
-    } else if (/^#{1,3} /.test(line)) {
-      const level = Math.min(line.indexOf(' ') + 1, 4);
-      blocks.push(
-        '<h'+level+'>'+inline(line.slice(line.indexOf(' ')+1))+'</h'+level+'>'
-      );
-
-    } else if (/^(- |\d+\. )/.test(line)) {
-      const ordered = /^\d/.test(line);
-      const marker = ordered ? /^\d+\. / : /^- /;
-      const items = [line.replace(marker,'')];
-
-      while (i < lines.length && marker.test(lines[i])) {
-        items.push(lines[i++].replace(marker,''));
-      }
-
-      const tag = ordered ? 'ol' : 'ul';
-      blocks.push(
-        '<'+tag+'>'+items.map(item=>'<li>'+inline(item)+'</li>').join('')+'</'+tag+'>'
-      );
-
-    } else {
-      const paragraph = [line];
-
-      while (
-        i < lines.length &&
-        lines[i].trim() &&
-        !/^(#{1,3} |\x60{3}|- |\d+\. )/.test(lines[i])
-      ) {
-        paragraph.push(lines[i++]);
-      }
-
-      blocks.push('<p>'+inline(paragraph.join(' '))+'</p>');
+  highlight: function (str, lang) {
+    if (lang && hljs.getLanguage(lang)) {
+      return hljs.highlight(str, {
+        language: lang,
+        ignoreIllegals: true
+      }).value;
     }
+
+    return '';
+  }
+});
+
+const defaultFence = md.renderer.rules.fence;
+
+md.renderer.rules.fence = function (
+  tokens, idx, options, env, self
+) {
+  const token = tokens[idx];
+
+  if (token.info.trim() === 'mermaid') {
+    return '<pre class="mermaid">' +
+      md.utils.escapeHtml(token.content) +
+      '</pre>';
   }
 
-  return blocks.join('\n');
+  return defaultFence(tokens, idx, options, env, self);
+};
+
+function markdown(source) {
+  return md.render(source);
 }
 
 function parsePost(file, source) {
@@ -264,6 +242,7 @@ const prettyDate = date =>
 const postUrl = post=>'/posts/'+post.slug+'/';
 const brand = esc(config.title);
 
+
 function page(title, description, content, active) {
   const nav = [
     ['/','Home'],
@@ -282,6 +261,8 @@ function page(title, description, content, active) {
     <meta name="theme-color" content="#faf5ea">
     <link rel="stylesheet" href="/assets/${stylesheetName}">
     <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github-dark.min.css">
     <script async
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1479714320872261"
       crossorigin="anonymous"></script>
@@ -301,6 +282,15 @@ function page(title, description, content, active) {
       <a href="/">${brand}</a>
       <span>${esc(config.footer)}</span>
     </footer>
+  <script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'neutral',
+    securityLevel: 'strict'
+  });
+  </script>
   </body></html>`;
 }
 
