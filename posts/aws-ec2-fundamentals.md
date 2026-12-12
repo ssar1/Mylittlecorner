@@ -14,7 +14,7 @@ To understand cloud infrastructure, we first need to understand the machine unde
 
 In this article, we will explore Amazon EC2 from the ground up, using simple examples and comparisons with everyday computers.
 
-## 1. What is Amazon EC2?
+## What is Amazon EC2?
 
 Amazon EC2 stands for **Elastic Compute Cloud**. It allows us to rent computing capacity in AWS instead of purchasing physical servers.
 
@@ -31,7 +31,7 @@ flowchart TD
 
 Most EC2 instances are virtual machines with isolated resources on underlying physical hardware. AWS also provides bare-metal instances for workloads that require direct access to physical server resources.
 
-## 2. Main components of EC2
+## Main components of EC2
 
 | Component | Purpose | Laptop equivalent |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ Most EC2 instances are virtual machines with isolated resources on underlying ph
 
 Each component can influence application performance independently.
 
-## 3. Understanding CPU and vCPU
+## Understanding CPU and vCPU
 
 CPU stands for Central Processing Unit. It executes instructions, performs calculations, processes requests and runs application code.
 
@@ -82,7 +82,7 @@ These are aggregate values, not necessarily the number of individual CPUs that a
 
 When CPU demand exceeds available capacity, processes compete for CPU time. This can lead to slow requests, longer builds and delayed background jobs.
 
-## 4. Understanding RAM
+## Understanding RAM
 
 RAM stands for Random Access Memory. It is temporary working memory used by the operating system and running applications.
 
@@ -111,7 +111,7 @@ Swap provides additional backing for memory pages. Traditional disk-based swap i
 
 RAM is volatile, meaning its contents are generally lost when the machine is powered off.
 
-## 5. EC2 storage: EBS vs instance store
+## EC2 storage: EBS vs instance store
 
 EC2 can use two main types of block storage: Amazon EBS and instance store.
 
@@ -151,7 +151,7 @@ An EC2 instance may have multiple EBS volumes, for example a root volume for the
 
 SSD volumes are generally better suited to low-latency random access. HDD volumes are better suited to certain large sequential workloads. HDD EBS volumes cannot be used as boot volumes.
 
-## 6. Understanding storage performance
+## Understanding storage performance
 
 Four important measurements determine how a disk behaves.
 
@@ -201,7 +201,7 @@ flowchart TD
 
 Increasing the volume's performance alone will not resolve an instance-level bottleneck. Multiple attached volumes may also share the instance's aggregate EBS bandwidth.
 
-## 7. gp2 vs gp3
+## gp2 vs gp3
 
 We choose the EBS volume type separately from the EC2 instance type, subject to the launch configuration and supported options.
 
@@ -231,7 +231,7 @@ This configures 100 GiB capacity, 6,000 provisioned IOPS and 250 MiB/s provision
 
 A bigger disk is not necessarily a faster disk, particularly when using gp3.
 
-## 8. EC2 networking
+## EC2 networking
 
 An Elastic Network Interface (ENI) acts like a virtual network adapter for an EC2 instance.
 
@@ -265,7 +265,7 @@ flowchart TD
 
 An instance may have unused CPU and memory but still experience slow downloads, API latency or connection failures because of networking constraints.
 
-## 9. EC2 instance families
+## EC2 instance families
 
 AWS provides different instance families for different workloads.
 
@@ -305,7 +305,7 @@ One CPU credit represents one vCPU running at 100% utilization for one minute.
 
 A burstable instance may therefore behave differently from a general-purpose M-family instance during sustained CPU-intensive work.
 
-## 10. EC2 instance naming conventions
+## EC2 instance naming conventions
 
 Consider `m7gd.2xlarge`:
 
@@ -341,7 +341,7 @@ Common attributes include `i` for Intel, `a` for AMD, `g` for Graviton, `d` for 
 
 Processor architecture matters when choosing AMIs, compiling software or building Docker images. Software built for x86_64 generally cannot execute natively on ARM64 without a compatible build or emulation.
 
-## 11. AMI: Amazon Machine Image
+## AMI: Amazon Machine Image
 
 An AMI is a template for launching an EC2 instance. It defines the initial operating system and may include preinstalled software and configurations.
 
@@ -356,7 +356,7 @@ flowchart TD
 
 The AMI determines the initial software environment. The instance type determines the hardware resource configuration. The AMI architecture must be compatible with the instance type.
 
-## 12. EC2 purchasing options
+## EC2 purchasing options
 
 | Option | Description |
 | --- | --- |
@@ -368,7 +368,7 @@ The AMI determines the initial software environment. The instance type determine
 
 Purchasing options affect cost, tenancy or availability characteristics. An On-Demand and a Spot instance of the same type have the same instance-type resource specifications.
 
-## 13. Putting everything together
+## Putting everything together
 
 Here is an example of a complete EC2 configuration:
 
@@ -422,7 +422,7 @@ resource "aws_launch_template" "example" {
 
 This is an illustrative launch template, not a complete deployment. Supply a compatible AMI ID and verify its root device name. The instance still needs appropriate networking and other launch settings. The deletion setting means this volume is deleted when its instance terminates.
 
-## 14. Troubleshooting a slow EC2 instance
+## Troubleshooting a slow EC2 instance
 
 When an application becomes slow, do not immediately assume it needs a bigger machine. First identify the resource bottleneck.
 
@@ -488,7 +488,7 @@ These commands are intended for general Linux systems. Specialized operating sys
 
 EBS operations and byte metrics are counts over the selected period; divide by the period in seconds to calculate rates when using the Sum statistic. Memory and filesystem capacity require an agent or another monitoring solution because standard EC2 metrics do not report them by default.
 
-## 15. Real-world example: a slow GitHub runner
+## Real-world example: a slow GitHub runner
 
 Imagine a runner hosted on an EC2 instance that has 8 vCPUs, 32 GiB RAM and a 100 GiB gp3 volume.
 
@@ -507,7 +507,7 @@ In this example, disk I/O is the likely bottleneck even though CPU and RAM are a
 
 This same principle applies to an EKS worker node: workloads running on a shared machine can compete for its available resources. Kubernetes-specific scheduling and resource management deserve a separate lesson.
 
-## 16. EC2 cheat sheet
+## EC2 cheat sheet
 
 | Term | Simple meaning |
 | --- | --- |
