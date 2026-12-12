@@ -1,0 +1,62 @@
+[
+  {
+    "id": "rabbitmq-001",
+    "question": "What is RabbitMQ?",
+    "answer": "A message broker that routes messages between applications."
+  },
+  {
+    "id": "rabbitmq-002",
+    "question": "What is a producer?",
+    "answer": "An application that publishes messages."
+  },
+  {
+    "id": "rabbitmq-003",
+    "question": "What is a consumer?",
+    "answer": "An application that receives and processes messages."
+  },
+  {
+    "id": "rabbitmq-004",
+    "question": "What is an exchange?",
+    "answer": "A broker component routing messages to queues or other exchanges."
+  },
+  {
+    "id": "rabbitmq-005",
+    "question": "What is a queue?",
+    "answer": "A buffer holding messages for consumers."
+  },
+  {
+    "id": "rabbitmq-006",
+    "question": "What is a binding?",
+    "answer": "A routing relationship between an exchange and a destination."
+  },
+  {
+    "id": "rabbitmq-007",
+    "question": "What is a direct exchange?",
+    "answer": "An exchange routing by exact binding-key matches."
+  },
+  {
+    "id": "rabbitmq-008",
+    "question": "What is a fanout exchange?",
+    "answer": "An exchange routing to all bound destinations."
+  },
+  {
+    "id": "rabbitmq-009",
+    "question": "What is a topic exchange?",
+    "answer": "An exchange routing by routing-key pattern matches."
+  },
+  {
+    "id": "rabbitmq-010",
+    "question": "What is an acknowledgement?",
+    "answer": "A consumer signal that a delivery has been handled."
+  },
+  {
+    "id": "rabbitmq-011",
+    "question": "What is a quorum queue?",
+    "answer": "A replicated durable queue based on Raft."
+  },
+  {
+    "id": "rabbitmq-012",
+    "question": "What is a virtual host?",
+    "answer": "A logical namespace for broker resources and permissions."
+  }
+]

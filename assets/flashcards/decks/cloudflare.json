@@ -1,0 +1,42 @@
+[
+  {
+    "id": "cloudflare-001",
+    "question": "What is a CDN?",
+    "answer": "A distributed network delivering content closer to users."
+  },
+  {
+    "id": "cloudflare-002",
+    "question": "What is a Cloudflare Worker?",
+    "answer": "Code executed on Cloudflare infrastructure."
+  },
+  {
+    "id": "cloudflare-003",
+    "question": "What is Cloudflare Pages?",
+    "answer": "A platform for deploying web projects."
+  },
+  {
+    "id": "cloudflare-004",
+    "question": "What is a proxied DNS record?",
+    "answer": "A DNS record routing supported traffic through Cloudflare."
+  },
+  {
+    "id": "cloudflare-005",
+    "question": "What is a DNS-only record?",
+    "answer": "A record resolving to its configured destination without Cloudflare proxying."
+  },
+  {
+    "id": "cloudflare-006",
+    "question": "What is a cache hit?",
+    "answer": "A request served using cached content."
+  },
+  {
+    "id": "cloudflare-007",
+    "question": "What is a cache miss?",
+    "answer": "A request not satisfied by the cache."
+  },
+  {
+    "id": "cloudflare-008",
+    "question": "What is CF-IPCountry?",
+    "answer": "A request header identifying the visitor country when configured."
+  }
+]

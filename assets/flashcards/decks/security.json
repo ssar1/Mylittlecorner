@@ -1,0 +1,42 @@
+[
+  {
+    "id": "security-001",
+    "question": "What is TLS?",
+    "answer": "A protocol protecting data in transit."
+  },
+  {
+    "id": "security-002",
+    "question": "What is a certificate?",
+    "answer": "A signed document binding an identity to a public key."
+  },
+  {
+    "id": "security-003",
+    "question": "What is a CA?",
+    "answer": "A certificate authority that signs certificates."
+  },
+  {
+    "id": "security-004",
+    "question": "What is HTTPS?",
+    "answer": "HTTP protected by TLS."
+  },
+  {
+    "id": "security-005",
+    "question": "What is least privilege?",
+    "answer": "Granting only the permissions needed to perform a task."
+  },
+  {
+    "id": "security-006",
+    "question": "What is MFA?",
+    "answer": "Authentication requiring multiple different factors."
+  },
+  {
+    "id": "security-007",
+    "question": "What is a WAF?",
+    "answer": "A web application firewall filtering web requests."
+  },
+  {
+    "id": "security-008",
+    "question": "What is certificate expiration?",
+    "answer": "The end of the certificate validity period."
+  }
+]

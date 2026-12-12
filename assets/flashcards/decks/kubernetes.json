@@ -1,0 +1,102 @@
+[
+  {
+    "id": "kubernetes-001",
+    "question": "What is a pod?",
+    "answer": "The smallest deployable Kubernetes unit, containing one or more containers."
+  },
+  {
+    "id": "kubernetes-002",
+    "question": "What is a node?",
+    "answer": "A worker machine that runs pods."
+  },
+  {
+    "id": "kubernetes-003",
+    "question": "What is EKS?",
+    "answer": "AWS managed Kubernetes service."
+  },
+  {
+    "id": "kubernetes-004",
+    "question": "What is a Deployment?",
+    "answer": "A controller managing replicated pods and rolling updates."
+  },
+  {
+    "id": "kubernetes-005",
+    "question": "What is a Service?",
+    "answer": "A stable network endpoint for a set of backends."
+  },
+  {
+    "id": "kubernetes-006",
+    "question": "What is a ClusterIP Service?",
+    "answer": "A Service reachable through a cluster-internal virtual IP."
+  },
+  {
+    "id": "kubernetes-007",
+    "question": "What is NodePort?",
+    "answer": "A Service exposing a port on cluster nodes."
+  },
+  {
+    "id": "kubernetes-008",
+    "question": "What is Ingress?",
+    "answer": "A resource describing HTTP routing to Services."
+  },
+  {
+    "id": "kubernetes-009",
+    "question": "What is a resource request?",
+    "answer": "A resource amount used in scheduling decisions."
+  },
+  {
+    "id": "kubernetes-010",
+    "question": "What is a resource limit?",
+    "answer": "An enforced resource usage constraint for a container."
+  },
+  {
+    "id": "kubernetes-011",
+    "question": "What does 500m CPU mean?",
+    "answer": "Half of one CPU unit."
+  },
+  {
+    "id": "kubernetes-012",
+    "question": "What is allocatable memory?",
+    "answer": "Node memory available for pods after system reservations."
+  },
+  {
+    "id": "kubernetes-013",
+    "question": "What is a DaemonSet?",
+    "answer": "A controller running a pod on each eligible node."
+  },
+  {
+    "id": "kubernetes-014",
+    "question": "What is a taint?",
+    "answer": "A node setting that repels pods without matching tolerations."
+  },
+  {
+    "id": "kubernetes-015",
+    "question": "What is node affinity?",
+    "answer": "Rules influencing which nodes a pod can run on."
+  },
+  {
+    "id": "kubernetes-016",
+    "question": "What is HPA?",
+    "answer": "Horizontal Pod Autoscaler, which adjusts workload replica counts."
+  },
+  {
+    "id": "kubernetes-017",
+    "question": "What is a readiness probe?",
+    "answer": "A check of whether a container is ready to receive traffic."
+  },
+  {
+    "id": "kubernetes-018",
+    "question": "What is a liveness probe?",
+    "answer": "A check that can trigger a container restart on repeated failure."
+  },
+  {
+    "id": "kubernetes-019",
+    "question": "What does OOMKilled mean?",
+    "answer": "A container process was killed due to memory exhaustion or a memory limit."
+  },
+  {
+    "id": "kubernetes-020",
+    "question": "What does kubectl top nodes show?",
+    "answer": "Recent CPU and memory usage from the metrics API."
+  }
+]

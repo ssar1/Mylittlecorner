@@ -1,0 +1,52 @@
+[
+  {
+    "id": "networking-001",
+    "question": "What is DNS?",
+    "answer": "A system mapping domain names to records such as IP addresses."
+  },
+  {
+    "id": "networking-002",
+    "question": "What is an A record?",
+    "answer": "A DNS record mapping a name to an IPv4 address."
+  },
+  {
+    "id": "networking-003",
+    "question": "What is a CNAME record?",
+    "answer": "A DNS record aliasing one name to another."
+  },
+  {
+    "id": "networking-004",
+    "question": "What is TTL in DNS?",
+    "answer": "The time a record may be cached."
+  },
+  {
+    "id": "networking-005",
+    "question": "What is TCP?",
+    "answer": "A reliable, connection-oriented transport protocol."
+  },
+  {
+    "id": "networking-006",
+    "question": "What is UDP?",
+    "answer": "A connectionless transport protocol."
+  },
+  {
+    "id": "networking-007",
+    "question": "What is a VPC?",
+    "answer": "A logically isolated virtual network in AWS."
+  },
+  {
+    "id": "networking-008",
+    "question": "What is a subnet?",
+    "answer": "An IP address range within a network."
+  },
+  {
+    "id": "networking-009",
+    "question": "What is a route table?",
+    "answer": "A set of rules determining where network traffic is directed."
+  },
+  {
+    "id": "networking-010",
+    "question": "What is a NAT gateway used for?",
+    "answer": "Allowing private-subnet resources to initiate connections to other networks."
+  }
+]

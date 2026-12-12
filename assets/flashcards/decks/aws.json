@@ -1,0 +1,102 @@
+[
+  {
+    "id": "aws-001",
+    "question": "What is EC2?",
+    "answer": "On-demand computing capacity in AWS."
+  },
+  {
+    "id": "aws-002",
+    "question": "What is an AMI?",
+    "answer": "A machine image used to launch EC2 instances."
+  },
+  {
+    "id": "aws-003",
+    "question": "What is a vCPU?",
+    "answer": "A logical processing unit exposed to an instance."
+  },
+  {
+    "id": "aws-004",
+    "question": "What is RAM?",
+    "answer": "Temporary working memory for running processes."
+  },
+  {
+    "id": "aws-005",
+    "question": "What is EBS?",
+    "answer": "Persistent block storage attached to EC2."
+  },
+  {
+    "id": "aws-006",
+    "question": "What is gp3?",
+    "answer": "General-purpose SSD with configurable IOPS and throughput."
+  },
+  {
+    "id": "aws-007",
+    "question": "What is IOPS?",
+    "answer": "Input/output operations per second."
+  },
+  {
+    "id": "aws-008",
+    "question": "What is throughput?",
+    "answer": "The amount of data transferred per unit of time."
+  },
+  {
+    "id": "aws-009",
+    "question": "What is storage latency?",
+    "answer": "Time taken to complete a storage operation."
+  },
+  {
+    "id": "aws-010",
+    "question": "What is instance store?",
+    "answer": "Temporary local storage on supported EC2 hosts."
+  },
+  {
+    "id": "aws-011",
+    "question": "What is an ENI?",
+    "answer": "An elastic network interface in a VPC."
+  },
+  {
+    "id": "aws-012",
+    "question": "What is an M-family instance?",
+    "answer": "A general-purpose instance balancing CPU and memory."
+  },
+  {
+    "id": "aws-013",
+    "question": "What is a C-family instance?",
+    "answer": "A compute-optimized instance."
+  },
+  {
+    "id": "aws-014",
+    "question": "What is an R-family instance?",
+    "answer": "A memory-optimized instance."
+  },
+  {
+    "id": "aws-015",
+    "question": "What happens when memory is exhausted?",
+    "answer": "Processes may be killed if memory cannot be reclaimed."
+  },
+  {
+    "id": "aws-016",
+    "question": "What is a security group?",
+    "answer": "A stateful virtual firewall for associated resources."
+  },
+  {
+    "id": "aws-017",
+    "question": "What is a launch template?",
+    "answer": "A reusable configuration for launching EC2 instances."
+  },
+  {
+    "id": "aws-018",
+    "question": "What is an Auto Scaling group?",
+    "answer": "A service that maintains and scales a group of EC2 instances."
+  },
+  {
+    "id": "aws-019",
+    "question": "What is a Spot instance?",
+    "answer": "Discounted spare EC2 capacity that can be interrupted."
+  },
+  {
+    "id": "aws-020",
+    "question": "Can disk I/O slow an instance with low CPU usage?",
+    "answer": "Yes. Storage congestion can delay application operations."
+  }
+]

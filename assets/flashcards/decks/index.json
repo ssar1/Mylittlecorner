@@ -1,0 +1,52 @@
+[
+  {
+    "id": "aws",
+    "title": "AWS Cloud \u2014 EC2 & EBS",
+    "file": "aws.json"
+  },
+  {
+    "id": "load-balancers",
+    "title": "AWS Load Balancers",
+    "file": "load-balancers.json"
+  },
+  {
+    "id": "kubernetes",
+    "title": "EKS & Kubernetes",
+    "file": "kubernetes.json"
+  },
+  {
+    "id": "rabbitmq",
+    "title": "RabbitMQ",
+    "file": "rabbitmq.json"
+  },
+  {
+    "id": "networking",
+    "title": "Networking & DNS",
+    "file": "networking.json"
+  },
+  {
+    "id": "terraform",
+    "title": "Terraform",
+    "file": "terraform.json"
+  },
+  {
+    "id": "security",
+    "title": "Security & TLS",
+    "file": "security.json"
+  },
+  {
+    "id": "linux",
+    "title": "Linux",
+    "file": "linux.json"
+  },
+  {
+    "id": "cicd",
+    "title": "CI/CD & GitHub",
+    "file": "cicd.json"
+  },
+  {
+    "id": "cloudflare",
+    "title": "Cloudflare",
+    "file": "cloudflare.json"
+  }
+]
