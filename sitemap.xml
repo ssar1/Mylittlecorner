@@ -1,33 +1,33 @@
 <?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://beepad.site/</loc>
+    <loc>https://retechnotes.online/</loc>
   </url>
   <url>
-    <loc>https://beepad.site/about/</loc>
+    <loc>https://retechnotes.online/about/</loc>
   </url>
   <url>
-    <loc>https://beepad.site/archive/</loc>
+    <loc>https://retechnotes.online/archive/</loc>
   </url>
   <url>
-    <loc>https://beepad.site/hobbies/</loc>
+    <loc>https://retechnotes.online/hobbies/</loc>
   </url>
   <url>
-    <loc>https://beepad.site/hobbies/crafts/</loc>
+    <loc>https://retechnotes.online/hobbies/crafts/</loc>
   </url>
   <url>
-    <loc>https://beepad.site/hobbies/photography/</loc>
+    <loc>https://retechnotes.online/hobbies/photography/</loc>
   </url>
   <url>
-    <loc>https://beepad.site/posts/example-my-first-tech-note/</loc>
+    <loc>https://retechnotes.online/posts/example-my-first-tech-note/</loc>
   </url>
   <url>
-    <loc>https://beepad.site/posts/what-is-kubernetes/</loc>
+    <loc>https://retechnotes.online/posts/what-is-kubernetes/</loc>
   </url>
   <url>
-    <loc>https://beepad.site/posts/when-a-pod-keeps-restarting/</loc>
+    <loc>https://retechnotes.online/posts/when-a-pod-keeps-restarting/</loc>
   </url>
   <url>
-    <loc>https://beepad.site/topics/tech/</loc>
+    <loc>https://retechnotes.online/topics/tech/</loc>
   </url>
 </urlset>
