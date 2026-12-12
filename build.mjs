@@ -277,7 +277,7 @@ function page(title, description, content, active) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${title ? esc(title)+' | ' : ''}${brand}</title>
-    <link rel="canonical" href="https://beepad.site/">
+    <link rel="canonical" href="https://retechnotes.online/">
     <meta name="description" content="${esc(description)}">
     <meta name="theme-color" content="#faf5ea">
     <link rel="stylesheet" href="/assets/${stylesheetName}">
