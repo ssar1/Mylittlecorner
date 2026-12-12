@@ -1,0 +1,42 @@
+[
+  {
+    "id": "cicd-001",
+    "question": "What is CI?",
+    "answer": "Continuous integration: frequently integrating and testing changes."
+  },
+  {
+    "id": "cicd-002",
+    "question": "What is CD?",
+    "answer": "Continuous delivery or continuous deployment."
+  },
+  {
+    "id": "cicd-003",
+    "question": "What is a GitHub Actions runner?",
+    "answer": "A machine that executes workflow jobs."
+  },
+  {
+    "id": "cicd-004",
+    "question": "What is a workflow?",
+    "answer": "An automated process containing one or more jobs."
+  },
+  {
+    "id": "cicd-005",
+    "question": "What is a GitHub App installation token?",
+    "answer": "A short-lived credential scoped to an app installation."
+  },
+  {
+    "id": "cicd-006",
+    "question": "What is a build artifact?",
+    "answer": "A file produced by a build or workflow."
+  },
+  {
+    "id": "cicd-007",
+    "question": "What is a rollback?",
+    "answer": "Returning a deployment to a previous version."
+  },
+  {
+    "id": "cicd-008",
+    "question": "What is a pull request?",
+    "answer": "A proposal to review and merge changes."
+  }
+]

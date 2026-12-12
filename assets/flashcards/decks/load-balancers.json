@@ -1,0 +1,102 @@
+[
+  {
+    "id": "load-balancers-001",
+    "question": "What is a load balancer?",
+    "answer": "A service distributing incoming traffic across targets."
+  },
+  {
+    "id": "load-balancers-002",
+    "question": "What layer does ALB operate at?",
+    "answer": "Layer 7: application layer."
+  },
+  {
+    "id": "load-balancers-003",
+    "question": "What layer does NLB operate at?",
+    "answer": "Primarily Layer 4: transport layer."
+  },
+  {
+    "id": "load-balancers-004",
+    "question": "What is a listener?",
+    "answer": "A configured protocol and port accepting connections."
+  },
+  {
+    "id": "load-balancers-005",
+    "question": "What is a target group?",
+    "answer": "A logical collection of registered traffic destinations."
+  },
+  {
+    "id": "load-balancers-006",
+    "question": "What is a listener rule?",
+    "answer": "A condition and action that determine how ALB requests are handled."
+  },
+  {
+    "id": "load-balancers-007",
+    "question": "What is path-based routing?",
+    "answer": "Routing according to the URL path."
+  },
+  {
+    "id": "load-balancers-008",
+    "question": "What is host-based routing?",
+    "answer": "Routing according to the request hostname."
+  },
+  {
+    "id": "load-balancers-009",
+    "question": "Which ALB rule is evaluated first?",
+    "answer": "The matching rule with the lowest numerical priority."
+  },
+  {
+    "id": "load-balancers-010",
+    "question": "What is the default listener rule?",
+    "answer": "The action used when no other rule matches."
+  },
+  {
+    "id": "load-balancers-011",
+    "question": "What is a health check?",
+    "answer": "A periodic test of target availability."
+  },
+  {
+    "id": "load-balancers-012",
+    "question": "What is deregistration delay?",
+    "answer": "A period allowing in-flight requests or connections to drain."
+  },
+  {
+    "id": "load-balancers-013",
+    "question": "What is TLS termination?",
+    "answer": "Decrypting TLS traffic at a component such as a load balancer."
+  },
+  {
+    "id": "load-balancers-014",
+    "question": "What is ACM?",
+    "answer": "AWS Certificate Manager."
+  },
+  {
+    "id": "load-balancers-015",
+    "question": "What is an internal load balancer?",
+    "answer": "A load balancer with private IP addresses for its nodes."
+  },
+  {
+    "id": "load-balancers-016",
+    "question": "What is IP target mode in EKS?",
+    "answer": "Registering pod IP addresses as load balancer targets."
+  },
+  {
+    "id": "load-balancers-017",
+    "question": "What is instance target mode in EKS?",
+    "answer": "Registering worker nodes and routing through a NodePort."
+  },
+  {
+    "id": "load-balancers-018",
+    "question": "What does a weighted forward action do?",
+    "answer": "Distributes requests across target groups according to weights."
+  },
+  {
+    "id": "load-balancers-019",
+    "question": "What commonly causes an ALB-generated 503?",
+    "answer": "No registered or usable targets in the selected target group."
+  },
+  {
+    "id": "load-balancers-020",
+    "question": "What does the AWS Load Balancer Controller do?",
+    "answer": "Reconciles supported Kubernetes resources with AWS load balancing resources."
+  }
+]

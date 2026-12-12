@@ -1,0 +1,42 @@
+[
+  {
+    "id": "terraform-001",
+    "question": "What is Terraform?",
+    "answer": "An infrastructure as code tool."
+  },
+  {
+    "id": "terraform-002",
+    "question": "What is a provider?",
+    "answer": "A plugin that interacts with an infrastructure API."
+  },
+  {
+    "id": "terraform-003",
+    "question": "What is Terraform state?",
+    "answer": "A record mapping configuration to managed resources."
+  },
+  {
+    "id": "terraform-004",
+    "question": "What does terraform plan do?",
+    "answer": "Previews proposed infrastructure changes."
+  },
+  {
+    "id": "terraform-005",
+    "question": "What does terraform apply do?",
+    "answer": "Executes proposed infrastructure changes."
+  },
+  {
+    "id": "terraform-006",
+    "question": "What is a module?",
+    "answer": "A reusable collection of Terraform configuration."
+  },
+  {
+    "id": "terraform-007",
+    "question": "Why lock state?",
+    "answer": "To prevent concurrent operations from corrupting state."
+  },
+  {
+    "id": "terraform-008",
+    "question": "What is a backend?",
+    "answer": "Configuration for storing state and, in some cases, running operations."
+  }
+]

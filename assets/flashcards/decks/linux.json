@@ -1,0 +1,42 @@
+[
+  {
+    "id": "linux-001",
+    "question": "What does lscpu show?",
+    "answer": "CPU architecture and processor information."
+  },
+  {
+    "id": "linux-002",
+    "question": "What does free -h show?",
+    "answer": "Memory and swap usage in human-readable units."
+  },
+  {
+    "id": "linux-003",
+    "question": "What does df -h show?",
+    "answer": "Filesystem space usage."
+  },
+  {
+    "id": "linux-004",
+    "question": "What does lsblk show?",
+    "answer": "Block devices and their relationships."
+  },
+  {
+    "id": "linux-005",
+    "question": "What does top show?",
+    "answer": "Running processes and system resource usage."
+  },
+  {
+    "id": "linux-006",
+    "question": "What does iostat show?",
+    "answer": "CPU and storage I/O statistics."
+  },
+  {
+    "id": "linux-007",
+    "question": "What does ss show?",
+    "answer": "Socket and network connection information."
+  },
+  {
+    "id": "linux-008",
+    "question": "What does uptime show?",
+    "answer": "Running time and system load averages."
+  }
+]
