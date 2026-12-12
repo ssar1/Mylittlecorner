@@ -1,0 +1,24 @@
+{
+  "name": "mylittlecorner",
+  "version": "1.0.0",
+  "description": "A lightweight static blog for technology notes, DevOps, infrastructure, photography and crafts. The site is generated from Markdown using a custom Node.js build script and is designed for Cloudflare hosting.",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ssar1/Mylittlecorner.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ssar1/Mylittlecorner/issues"
+  },
+  "homepage": "https://github.com/ssar1/Mylittlecorner#readme",
+  "dependencies": {
+    "markdown-it": "^15.0.3"
+  }
+}
