@@ -1,0 +1,240 @@
+<!doctype html><html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>RabbitMQ | My little corner</title>
+    <link rel="canonical" href="https://retechnotes.online/">
+    <meta name="description" content="Exchanges, queues, federation, and quorum queues.">
+    <meta name="theme-color" content="#faf5ea">
+    <link rel="stylesheet" href="/assets/site.ed96e90bff88.css">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github-dark.min.css">
+    <script async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1479714320872261"
+      crossorigin="anonymous"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="shell site-header">
+      <a class="brand" href="/">My little corner</a>
+      <nav aria-label="Main navigation">
+        <a href="/">Home</a><a href="/archive/" aria-current="page">My tech corner</a><a href="/hobbies/">My hobby corner</a><a href="/about/">About & contact</a>
+      </nav>
+    </header>
+    <main id="main" class="shell">
+      <header class="page-heading">
+        <a class="back" href="/topics/tech/">
+          ← All tech modules
+        </a>
+        <h1>RabbitMQ</h1>
+        <p>Exchanges, queues, federation, and quorum queues.</p>
+      </header>
+
+      
+    <section class="tech-search" aria-label="Search tech articles">
+      <form id="tech-search-form" role="search">
+        <label for="tech-search-input">
+          Search RabbitMQ
+        </label>
+
+        <div class="tech-search-control">
+          <input id="tech-search-input"
+                 type="search"
+                 placeholder="Search articles..."
+                 autocomplete="off">
+          <button type="submit" class="tech-search-button">
+            Search
+          </button>
+        </div>
+      </form>
+
+      <p id="tech-search-status"
+         class="tech-search-status"
+         role="status"
+         aria-live="polite"></p>
+
+      <div id="tech-search-results"
+           class="tech-search-results"
+           hidden>
+      <a class="search-result-card"
+         href="/posts/rabbitmq-admin-management/"
+         data-search="understanding rabbitmq admin and management exploring rabbitmq administration, users, virtual hosts, policies, limits, clusters, and federation. rabbitmq understanding rabbitmq admin and management learning about the different options available under the admin tab. rabbitmq is more than just exchanges, queues, producers, and consumers. it also provides tools to manage users, security, policies, resources, and communication between brokers. let’s understand each section. users the users section manages rabbitmq accounts. every application or administrator connecting to rabbitmq needs appropriate credentials and permissions. for example: admin - administrative tasks email-service - application publishing or consuming messages monitoring - monitoring access rabbitmq users can have different management tags and permissions. permissions can control which resources a user can configure, publish to, or consume from. virtual hosts a virtual host, or vhost, provides logical separation inside a rabbitmq broker. for example: / - default virtual host email-service - email messaging notifications - notification messaging each vhost has its own queues, exchanges, bindings, permissions, and policies. an application connected to one vhost cannot directly access queues in another vhost. cross-vhost communication requires an additional mechanism, such as federation or an application bridge. feature flags feature flags help rabbitmq manage compatibility and internal capabilities across versions. they are especially important during rolling cluster upgrades. some feature flags can become required in newer releases. feature flags should not be changed casually in a production environment. deprecated features this section helps administrators identify features that rabbitmq plans to remove or disable. for example, classic queue mirroring was deprecated before being removed in rabbitmq 4.0. checking deprecated features before a major upgrade helps identify migration work. policies policies automatically apply supported configuration settings to matching queues or exchanges. a policy usually includes: name pattern apply-to target definition priority for example, a policy with the pattern ^email_ could match queues such as: email_notifications email_retries policies can configure supported settings such as message ttl, dead-letter exchanges, queue length limits, and federation. if several regular policies match the same resource, rabbitmq uses the matching policy with the highest priority. operator policies are a separate mechanism administrators can use to enforce resource guardrails. limits limits help protect rabbitmq resources from excessive usage. for example: maximum connections per vhost maximum queues per vhost connection and channel limits queue length limits different types of limits are configured using different mechanisms. limits are useful when multiple services share a rabbitmq cluster. cluster the cluster section provides information about rabbitmq nodes. a rabbitmq cluster may contain several nodes working together. cluster administration involves concepts such as: node health running and stopped nodes cluster membership resource usage queue placement for example, a quorum queue may have a leader on one node and followers on other nodes. clustering and federation are different concepts. a rabbitmq cluster groups nodes into one logical broker environment, while federation connects separate brokers or clusters. federation upstreams federation allows rabbitmq brokers or virtual hosts to exchange messages without joining the same cluster. an upstream defines the source endpoint that a downstream rabbitmq broker connects to. for example: broker a - upstream broker b - downstream broker b configures a federation upstream pointing to broker a. an upstream definition can contain: name uri connection settings federation behavior settings creating an upstream definition alone does not mean messages will start flowing. a federation policy is also required. federation upstream sets an upstream set groups one or more upstream definitions. for example: broker-a broker-b these can belong to an upstream set named notification-sources . a federation policy can reference the set rather than each upstream individually. rabbitmq also provides an implicit upstream set named all , containing the upstreams defined in that virtual host. upstream sets are useful when working with multiple source brokers. federation policies federation policies determine which exchanges or queues should participate in federation. for example: upstream: broker-a exchange: notifications policy pattern: ^notifications$ apply to: exchanges the policy tells rabbitmq to federate matching exchanges using the configured upstream. exchange federation and queue federation work differently. exchange federation forwards publications between federated exchanges according to federation routing behavior. queue federation connects queues and moves messages according to consumer demand and federation configuration. federation status federation status helps administrators troubleshoot federation links. this section can show information such as: upstream name federation link state source and destination information connection errors a federation upstream may be configured without any active link. to investigate federation problems, check both the federation policy and the federation status. what i learned rabbitmq administration includes more than managing queues. users and permissions control access. virtual hosts provide logical separation. policies configure resource behavior. limits help protect broker resources. feature flags and deprecated features matter during upgrades. clusters manage groups of rabbitmq nodes. federation connects separate messaging environments. federation upstreams define where to connect. federation policies determine what to federate. federation status helps monitor active links. references rabbitmq management rabbitmq policies rabbitmq federation rabbitmq federation reference rabbitmq virtual hosts "
+         hidden>
+        <span class="search-result-module">RabbitMQ</span>
+        <h3>Understanding RabbitMQ Admin and Management</h3>
+        <p>Exploring RabbitMQ administration, users, virtual hosts, policies, limits, clusters, and federation.</p>
+      </a>
+      <a class="search-result-card"
+         href="/posts/rabbitmq-classic-vs-quorum-queues/"
+         data-search="rabbitmq classic vs mirrored vs quorum queues understanding classic queues, classic mirrored queues, quorum queues, and what changed in rabbitmq 4.x. rabbitmq rabbitmq classic vs mirrored vs quorum queues while exploring rabbitmq 4.3.2, i noticed that i could create a classic queue or a quorum queue , but there was no option for a classic mirrored queue. why? rabbitmq removed classic queue mirroring in version 4.0, but regular classic queues are still supported. let’s understand the differences. what is a classic queue? a classic queue is the traditional queue type in rabbitmq. it stores messages until they are consumed and acknowledged. in rabbitmq 4.x, a classic queue resides on a single rabbitmq node and does not have replicas on other cluster nodes. example: producer → exchange → classic queue → consumer if the node hosting that queue becomes unavailable, the queue will also be unavailable until it can recover. classic queues are useful when queue replication is not required. what is a classic mirrored queue? in older rabbitmq versions, classic queues could be mirrored across multiple cluster nodes. for example, in a three-node cluster: node 1: queue master node 2: queue mirror node 3: queue mirror the purpose was to provide high availability by maintaining copies of queue data on other nodes. rabbitmq administrators could enable mirroring using policies. for example, older rabbitmq configurations could use: {&amp;quot;ha-mode&amp;quot;:&amp;quot;all&amp;quot;,&amp;quot;ha-sync-mode&amp;quot;:&amp;quot;automatic&amp;quot;} this policy requested mirroring across all eligible cluster nodes with automatic synchronization. however, classic mirroring had limitations, particularly around synchronization, failures, and network partitions. rabbitmq deprecated classic mirroring and removed it in version 4.0. important: classic mirrored queues are no longer supported in rabbitmq 4.x. what is a quorum queue? a quorum queue is a durable, replicated queue designed for high availability and data safety. quorum queues use the raft consensus algorithm . a quorum queue can have multiple members across different rabbitmq cluster nodes. for example: node 1: leader node 2: follower node 3: follower the members coordinate to replicate messages and maintain a consistent state. for a three-member quorum queue, at least two members must be available to maintain a majority. if one member fails, the remaining two can continue processing messages. if two members fail, the queue loses its majority and becomes unavailable until enough members recover. quorum queues are generally recommended when replicated, highly available work queues are needed. classic vs mirrored vs quorum classic queue supported in rabbitmq 3.7 and 4.3 does not replicate across nodes in rabbitmq 4.x supports message priorities suitable when queue replication is not required classic mirrored queue supported in older rabbitmq 3.x releases removed in rabbitmq 4.0 replicated queue data using classic mirroring used legacy high-availability policies quorum queue introduced in rabbitmq 3.8 supported in rabbitmq 4.3 uses raft consensus for replication requires a majority of configured members for availability does not support classic per-message priority queues what changed in rabbitmq 4.0? rabbitmq 4.0 removed classic queue mirroring. this does not mean classic queues were removed. rabbitmq still supports: classic queues quorum queues streams streams are a different data structure designed for retained messages, replay, and event streaming. for applications that previously depended on classic mirrored queues, quorum queues are the main alternative for replicated work queues. however, quorum queues have different behavior and feature support, so applications should be reviewed before migration. my rabbitmq docker experiment i started rabbitmq 4.3.2 locally using docker. i opened the rabbitmq management ui and explored the available queue types. i noticed that classic queues were supported, but classic mirroring was not available. rabbitmq management dashboard this screenshot shows the queue types available in my rabbitmq environment. because my docker environment contains only one rabbitmq node, i can explore classic and quorum queues, but i cannot demonstrate multi-node replication or failover. what i learned the biggest lesson is that classic queue and classic mirrored queue are not the same thing . a classic queue can exist without replication. classic mirroring was an older mechanism for replicating classic queues across nodes. quorum queues provide a newer, consensus-based replication mechanism. rabbitmq 4.x continues to support classic queues, but classic mirroring has been removed. key takeaway: quorum queues are the recommended choice for data safety when replicated rabbitmq work queues are required. they provide majority-based failover rather than legacy classic mirroring. references rabbitmq classic queues rabbitmq quorum queues classic queue mirroring in v3.13 rabbitmq 4.0 release notes "
+         hidden>
+        <span class="search-result-module">RabbitMQ</span>
+        <h3>RabbitMQ Classic vs Mirrored vs Quorum Queues</h3>
+        <p>Understanding classic queues, classic mirrored queues, quorum queues, and what changed in RabbitMQ 4.x.</p>
+      </a>
+      <a class="search-result-card"
+         href="/posts/what-is-rabbitmq/"
+         data-search="what is rabbitmq? a simple introduction to rabbitmq and how applications communicate using messages. rabbitmq what is rabbitmq? rabbitmq is a message broker . it helps different applications communicate by sending and receiving messages. instead of one application talking directly to another, it can send a message through rabbitmq. a simple example imagine a user signs up on a website. the website app creates the new user. the website app sends a message to rabbitmq. rabbitmq routes the message to a queue. the email service reads the message. the email service sends a welcome email. this helps the website app and email service work independently. simple diagram website app → rabbitmq exchange → queue → email service | | | | creates new user sends welcome email how rabbitmq works the basic message flow looks like this: producer → exchange → queue → consumer producer: the application that sends a message. exchange: decides where the message should go. queue: stores the message until it is processed. consumer: the application that receives and handles the message. why use rabbitmq? rabbitmq helps applications: communicate asynchronously reduce direct dependency between services process background tasks handle spikes in traffic distribute work between consumers "
+         hidden>
+        <span class="search-result-module">RabbitMQ</span>
+        <h3>What is RabbitMQ?</h3>
+        <p>A simple introduction to RabbitMQ and how applications communicate using messages.</p>
+      </a></div>
+    </section>
+
+    <style>
+      .tech-search-control {
+        display:flex;
+        gap:10px;
+        align-items:stretch;
+      }
+      .tech-search-control input {
+        flex:1;
+        min-width:0;
+      }
+      .tech-search-button {
+        padding:0 20px;
+        border:0;
+        border-radius:12px;
+        background:#496445;
+        color:white;
+        font:inherit;
+        font-weight:600;
+        cursor:pointer;
+      }
+      .tech-search-button:hover {
+        background:#334d30;
+      }
+      #tech-browse[hidden],
+      #tech-search-results[hidden],
+      .search-result-card[hidden] {
+        display:none!important;
+      }
+      @media(max-width:480px) {
+        .tech-search-button {
+          padding:0 12px;
+        }
+      }
+    </style>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('tech-search-form');
+        const input = document.getElementById('tech-search-input');
+        const status = document.getElementById('tech-search-status');
+        const results = document.getElementById('tech-search-results');
+        const browse = document.getElementById('tech-browse');
+
+        if (!form || !input || !status || !results || !browse) return;
+
+        const cards = Array.from(
+          results.querySelectorAll('.search-result-card')
+        );
+
+        function updateSearch() {
+          const words = input.value
+            .toLowerCase()
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
+
+          if (!words.length) {
+            browse.hidden = false;
+            results.hidden = true;
+            status.textContent = '';
+            return;
+          }
+
+          browse.hidden = true;
+          results.hidden = false;
+
+          let total = 0;
+
+          for (const card of cards) {
+            const text = card.getAttribute('data-search') || '';
+            const matches = words.every(word => text.includes(word));
+
+            card.hidden = !matches;
+            if (matches) total++;
+          }
+
+          status.textContent = total
+            ? total + (total === 1 ? ' article found' : ' articles found')
+            : 'No matching articles found.';
+        }
+
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          updateSearch();
+        });
+
+        input.addEventListener('input', updateSearch);
+
+        const initialQuery = new URLSearchParams(
+          window.location.search
+        ).get('q');
+
+        if (initialQuery) input.value = initialQuery;
+        updateSearch();
+      });
+    </script>
+
+      <section id="tech-browse"
+               aria-label="RabbitMQ articles">
+        <ul class="post-list">
+    <li>
+      <div class="post-meta">
+        Tech notes
+        <span>·</span>
+        <time datetime="2026-11-22">Nov 22, 2026</time>
+        
+      </div>
+      <h3><a href="/posts/rabbitmq-admin-management/">Understanding RabbitMQ Admin and Management</a></h3>
+      <p>Exploring RabbitMQ administration, users, virtual hosts, policies, limits, clusters, and federation.</p>
+      <a class="row-arrow" href="/posts/rabbitmq-admin-management/"
+         aria-label="Read Understanding RabbitMQ Admin and Management">↗</a>
+    </li>
+  
+    <li>
+      <div class="post-meta">
+        Tech notes
+        <span>·</span>
+        <time datetime="2026-11-22">Nov 22, 2026</time>
+        
+      </div>
+      <h3><a href="/posts/rabbitmq-classic-vs-quorum-queues/">RabbitMQ Classic vs Mirrored vs Quorum Queues</a></h3>
+      <p>Understanding classic queues, classic mirrored queues, quorum queues, and what changed in RabbitMQ 4.x.</p>
+      <a class="row-arrow" href="/posts/rabbitmq-classic-vs-quorum-queues/"
+         aria-label="Read RabbitMQ Classic vs Mirrored vs Quorum Queues">↗</a>
+    </li>
+  
+    <li>
+      <div class="post-meta">
+        Tech notes
+        <span>·</span>
+        <time datetime="2026-11-22">Nov 22, 2026</time>
+        
+      </div>
+      <h3><a href="/posts/what-is-rabbitmq/">What is RabbitMQ?</a></h3>
+      <p>A simple introduction to RabbitMQ and how applications communicate using messages.</p>
+      <a class="row-arrow" href="/posts/what-is-rabbitmq/"
+         aria-label="Read What is RabbitMQ?">↗</a>
+    </li>
+  </ul>
+      </section>
+    </main>
+    <footer class="shell footer">
+      <a href="/">My little corner</a>
+      <span>DevOps, crochet, and DIY.</span>
+    </footer>
+  <script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'neutral',
+    securityLevel: 'strict'
+  });
+  </script>
+  </body></html>

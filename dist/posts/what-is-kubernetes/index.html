@@ -1,0 +1,140 @@
+<!doctype html><html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>What is Kubernetes? | My little corner</title>
+    <link rel="canonical" href="https://retechnotes.online/">
+    <meta name="description" content="A beginner’s note on Pods, Deployments, and how Kubernetes keeps an app running.">
+    <meta name="theme-color" content="#faf5ea">
+    <link rel="stylesheet" href="/assets/site.ed96e90bff88.css">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github-dark.min.css">
+    <script async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1479714320872261"
+      crossorigin="anonymous"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="shell site-header">
+      <a class="brand" href="/">My little corner</a>
+      <nav aria-label="Main navigation">
+        <a href="/">Home</a><a href="/archive/" aria-current="page">My tech corner</a><a href="/hobbies/">My hobby corner</a><a href="/about/">About & contact</a>
+      </nav>
+    </header>
+    <main id="main" class="shell">
+      <article class="article">
+        <a class="back"
+           href="/topics/tech/eks-kubernetes/">
+          ← EKS / Kubernetes
+        </a>
+
+        <div class="post-meta">
+          <time datetime="2026-11-11">
+            Nov 11, 2026
+          </time>
+
+          
+        </div>
+
+        <h1>What is Kubernetes?</h1>
+        <p class="dek">A beginner’s note on Pods, Deployments, and how Kubernetes keeps an app running.</p>
+        <div class="prose"><h1>What Is Kubernetes? Why Amazon EKS?</h1>
+<p>Imagine you have developed an application and deployed it on a server.</p>
+<p>Everything is working fine.</p>
+<p>But what happens if:</p>
+<ul>
+<li>Your application crashes?</li>
+<li>Thousands of users start accessing it?</li>
+<li>You need to run multiple copies of your application?</li>
+<li>You want to deploy a new version without downtime?</li>
+</ul>
+<p>Managing all of this manually can become difficult, especially when you have many applications.</p>
+<p>This is where Kubernetes comes in.</p>
+<h2>What Is Kubernetes?</h2>
+<p><strong>Kubernetes (K8s)</strong> is an open-source platform used to manage containerized applications.</p>
+<p>In simple terms, Kubernetes helps us deploy, manage, scale, and recover applications running in containers.</p>
+<p>For example, imagine you have an application running in three containers.</p>
+<p>You tell Kubernetes:</p>
+<p>“I want three copies of my application running.”</p>
+<p>Kubernetes works to make sure those three copies stay running.</p>
+<p>If one crashes, Kubernetes can replace it automatically.</p>
+<p>If traffic increases, Kubernetes can scale the application when autoscaling is configured.</p>
+<p>This is called <strong>container orchestration</strong>.</p>
+<h3>Why Do We Need Kubernetes?</h3>
+<p>Kubernetes helps with:</p>
+<ul>
+<li><strong>Self-healing:</strong> Replaces failed containers or Pods.</li>
+<li><strong>Scaling:</strong> Increases or decreases application replicas when configured.</li>
+<li><strong>Load balancing:</strong> Distributes traffic across application Pods using Services.</li>
+<li><strong>Rolling updates:</strong> Deploys new application versions gradually.</li>
+<li><strong>Desired state:</strong> Continuously works to maintain the configuration we define.</li>
+</ul>
+<p>Instead of managing every container manually, we tell Kubernetes what we want, and it works to maintain that state.</p>
+<h2>Why Amazon EKS?</h2>
+<p>Now that we understand Kubernetes, let’s see why we use Amazon EKS.</p>
+<p>We can install and manage Kubernetes ourselves on servers such as Amazon EC2 instances.</p>
+<p>But running Kubernetes involves managing the control plane, maintaining its availability, handling upgrades, and configuring infrastructure.</p>
+<p><strong>Amazon Elastic Kubernetes Service (EKS)</strong> is AWS’s managed Kubernetes service.</p>
+<p>With standard EKS, AWS manages the Kubernetes control plane for us.</p>
+<p>This includes managing core control plane components and their availability.</p>
+<p>Our applications can run on Amazon EC2 worker nodes or AWS Fargate.</p>
+<p>We are still responsible for deploying and managing our applications, and some infrastructure responsibilities depend on the EKS configuration.</p>
+<h3>Kubernetes vs Amazon EKS</h3>
+<table>
+<thead>
+<tr>
+<th>Kubernetes</th>
+<th>Amazon EKS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open-source container orchestration platform</td>
+<td>AWS-managed Kubernetes service</td>
+</tr>
+<tr>
+<td>Can be installed and managed on your own infrastructure</td>
+<td>AWS manages the Kubernetes control plane</td>
+</tr>
+<tr>
+<td>You manage the control plane when self-hosting</td>
+<td>AWS handles control plane availability and maintenance</td>
+</tr>
+<tr>
+<td>Can run across different environments</td>
+<td>Integrates with AWS services</td>
+</tr>
+</tbody>
+</table>
+<h2>Simple Way to Remember</h2>
+<p><strong>Docker / Containers:</strong> Package and run our applications.</p>
+<p><strong>Kubernetes:</strong> Manages containerized applications.</p>
+<p><strong>Amazon EKS:</strong> Runs Kubernetes on AWS with an AWS-managed control plane.</p>
+<h2>Final Thoughts</h2>
+<p>Kubernetes helps us manage applications reliably without manually controlling every container.</p>
+<p>Amazon EKS makes running Kubernetes on AWS easier by removing much of the work involved in managing the Kubernetes control plane.</p>
+<p>In the next post, we’ll explore how Kubernetes works internally, including Pods, Nodes, Deployments, and Services.</p>
+<hr>
+<p><strong>References:</strong></p>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/overview/">Kubernetes Documentation</a></li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html">Amazon EKS Documentation</a></li>
+</ul>
+</div>
+      </article>
+    </main>
+    <footer class="shell footer">
+      <a href="/">My little corner</a>
+      <span>DevOps, crochet, and DIY.</span>
+    </footer>
+  <script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'neutral',
+    securityLevel: 'strict'
+  });
+  </script>
+  </body></html>

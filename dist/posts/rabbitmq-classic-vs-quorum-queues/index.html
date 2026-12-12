@@ -1,0 +1,159 @@
+<!doctype html><html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>RabbitMQ Classic vs Mirrored vs Quorum Queues | My little corner</title>
+    <link rel="canonical" href="https://retechnotes.online/">
+    <meta name="description" content="Understanding classic queues, classic mirrored queues, quorum queues, and what changed in RabbitMQ 4.x.">
+    <meta name="theme-color" content="#faf5ea">
+    <link rel="stylesheet" href="/assets/site.ed96e90bff88.css">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github-dark.min.css">
+    <script async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1479714320872261"
+      crossorigin="anonymous"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="shell site-header">
+      <a class="brand" href="/">My little corner</a>
+      <nav aria-label="Main navigation">
+        <a href="/">Home</a><a href="/archive/" aria-current="page">My tech corner</a><a href="/hobbies/">My hobby corner</a><a href="/about/">About & contact</a>
+      </nav>
+    </header>
+    <main id="main" class="shell">
+      <article class="article">
+        <a class="back"
+           href="/topics/tech/rabbitmq/">
+          ← RabbitMQ
+        </a>
+
+        <div class="post-meta">
+          <time datetime="2026-11-22">
+            Nov 22, 2026
+          </time>
+
+          
+        </div>
+
+        <h1>RabbitMQ Classic vs Mirrored vs Quorum Queues</h1>
+        <p class="dek">Understanding classic queues, classic mirrored queues, quorum queues, and what changed in RabbitMQ 4.x.</p>
+        <div class="prose"><h1>RabbitMQ Classic vs Mirrored vs Quorum Queues</h1>
+<p>While exploring RabbitMQ 4.3.2, I noticed that I could create a <strong>Classic Queue</strong> or a <strong>Quorum Queue</strong>, but there was no option for a Classic Mirrored Queue.</p>
+<p>Why?</p>
+<p>RabbitMQ removed classic queue mirroring in version 4.0, but regular classic queues are still supported.</p>
+<p>Let’s understand the differences.</p>
+<h2>What is a Classic Queue?</h2>
+<p>A classic queue is the traditional queue type in RabbitMQ.</p>
+<p>It stores messages until they are consumed and acknowledged.</p>
+<p>In RabbitMQ 4.x, a classic queue resides on a single RabbitMQ node and does not have replicas on other cluster nodes.</p>
+<p><strong>Example:</strong></p>
+<p>Producer → Exchange → Classic Queue → Consumer</p>
+<p>If the node hosting that queue becomes unavailable, the queue will also be unavailable until it can recover.</p>
+<p>Classic queues are useful when queue replication is not required.</p>
+<h2>What is a Classic Mirrored Queue?</h2>
+<p>In older RabbitMQ versions, classic queues could be mirrored across multiple cluster nodes.</p>
+<p>For example, in a three-node cluster:</p>
+<ul>
+<li>Node 1: Queue master</li>
+<li>Node 2: Queue mirror</li>
+<li>Node 3: Queue mirror</li>
+</ul>
+<p>The purpose was to provide high availability by maintaining copies of queue data on other nodes.</p>
+<p>RabbitMQ administrators could enable mirroring using policies.</p>
+<p>For example, older RabbitMQ configurations could use:</p>
+<p><code>{&quot;ha-mode&quot;:&quot;all&quot;,&quot;ha-sync-mode&quot;:&quot;automatic&quot;}</code></p>
+<p>This policy requested mirroring across all eligible cluster nodes with automatic synchronization.</p>
+<p>However, classic mirroring had limitations, particularly around synchronization, failures, and network partitions.</p>
+<p>RabbitMQ deprecated classic mirroring and removed it in version 4.0.</p>
+<p><strong>Important:</strong> Classic mirrored queues are no longer supported in RabbitMQ 4.x.</p>
+<h2>What is a Quorum Queue?</h2>
+<p>A quorum queue is a durable, replicated queue designed for high availability and data safety.</p>
+<p>Quorum queues use the <strong>Raft consensus algorithm</strong>.</p>
+<p>A quorum queue can have multiple members across different RabbitMQ cluster nodes.</p>
+<p>For example:</p>
+<ul>
+<li>Node 1: Leader</li>
+<li>Node 2: Follower</li>
+<li>Node 3: Follower</li>
+</ul>
+<p>The members coordinate to replicate messages and maintain a consistent state.</p>
+<p>For a three-member quorum queue, at least two members must be available to maintain a majority.</p>
+<p>If one member fails, the remaining two can continue processing messages.</p>
+<p>If two members fail, the queue loses its majority and becomes unavailable until enough members recover.</p>
+<p>Quorum queues are generally recommended when replicated, highly available work queues are needed.</p>
+<h2>Classic vs Mirrored vs Quorum</h2>
+<p><strong>Classic Queue</strong></p>
+<ul>
+<li>Supported in RabbitMQ 3.7 and 4.3</li>
+<li>Does not replicate across nodes in RabbitMQ 4.x</li>
+<li>Supports message priorities</li>
+<li>Suitable when queue replication is not required</li>
+</ul>
+<p><strong>Classic Mirrored Queue</strong></p>
+<ul>
+<li>Supported in older RabbitMQ 3.x releases</li>
+<li>Removed in RabbitMQ 4.0</li>
+<li>Replicated queue data using classic mirroring</li>
+<li>Used legacy high-availability policies</li>
+</ul>
+<p><strong>Quorum Queue</strong></p>
+<ul>
+<li>Introduced in RabbitMQ 3.8</li>
+<li>Supported in RabbitMQ 4.3</li>
+<li>Uses Raft consensus for replication</li>
+<li>Requires a majority of configured members for availability</li>
+<li>Does not support classic per-message priority queues</li>
+</ul>
+<h2>What Changed in RabbitMQ 4.0?</h2>
+<p>RabbitMQ 4.0 removed classic queue mirroring.</p>
+<p>This does not mean classic queues were removed.</p>
+<p>RabbitMQ still supports:</p>
+<ul>
+<li>Classic queues</li>
+<li>Quorum queues</li>
+<li>Streams</li>
+</ul>
+<p>Streams are a different data structure designed for retained messages, replay, and event streaming.</p>
+<p>For applications that previously depended on classic mirrored queues, quorum queues are the main alternative for replicated work queues.</p>
+<p>However, quorum queues have different behavior and feature support, so applications should be reviewed before migration.</p>
+<h2>My RabbitMQ Docker Experiment</h2>
+<p>I started RabbitMQ 4.3.2 locally using Docker.</p>
+<p>I opened the RabbitMQ Management UI and explored the available queue types.</p>
+<p>I noticed that classic queues were supported, but classic mirroring was not available.</p>
+<p><strong>RabbitMQ Management Dashboard</strong></p>
+<p><img src="/assets/img/queue-types.png" alt="RabbitMQ queue types"></p>
+<p>This screenshot shows the queue types available in my RabbitMQ environment.</p>
+<p>Because my Docker environment contains only one RabbitMQ node, I can explore classic and quorum queues, but I cannot demonstrate multi-node replication or failover.</p>
+<h2>What I Learned</h2>
+<p>The biggest lesson is that <strong>Classic Queue and Classic Mirrored Queue are not the same thing</strong>.</p>
+<p>A classic queue can exist without replication.</p>
+<p>Classic mirroring was an older mechanism for replicating classic queues across nodes.</p>
+<p>Quorum queues provide a newer, consensus-based replication mechanism.</p>
+<p>RabbitMQ 4.x continues to support classic queues, but classic mirroring has been removed.</p>
+<p><strong>Key takeaway:</strong> Quorum queues are the recommended choice for data safety when replicated RabbitMQ work queues are required. They provide majority-based failover rather than legacy classic mirroring.</p>
+<h2>References</h2>
+<ul>
+<li><a href="https://www.rabbitmq.com/docs/classic-queues">RabbitMQ Classic Queues</a></li>
+<li><a href="https://www.rabbitmq.com/docs/quorum-queues">RabbitMQ Quorum Queues</a></li>
+<li><a href="https://www.rabbitmq.com/docs/3.13/ha">Classic Queue Mirroring in v3.13</a></li>
+<li><a href="https://www.rabbitmq.com/blog/2024/08/28/rabbitmq-4.0.0-is-released">RabbitMQ 4.0 Release Notes</a></li>
+</ul>
+</div>
+      </article>
+    </main>
+    <footer class="shell footer">
+      <a href="/">My little corner</a>
+      <span>DevOps, crochet, and DIY.</span>
+    </footer>
+  <script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'neutral',
+    securityLevel: 'strict'
+  });
+  </script>
+  </body></html>

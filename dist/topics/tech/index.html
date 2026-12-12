@@ -1,0 +1,338 @@
+<!doctype html><html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Tech notes | My little corner</title>
+    <link rel="canonical" href="https://retechnotes.online/">
+    <meta name="description" content="DevOps, infrastructure, software, and deployments.">
+    <meta name="theme-color" content="#faf5ea">
+    <link rel="stylesheet" href="/assets/site.ed96e90bff88.css">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github-dark.min.css">
+    <script async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1479714320872261"
+      crossorigin="anonymous"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="shell site-header">
+      <a class="brand" href="/">My little corner</a>
+      <nav aria-label="Main navigation">
+        <a href="/">Home</a><a href="/archive/" aria-current="page">My tech corner</a><a href="/hobbies/">My hobby corner</a><a href="/about/">About & contact</a>
+      </nav>
+    </header>
+    <main id="main" class="shell">
+        <header class="page-heading inner-heading">
+    <div>
+      <a class="back" href="/archive/">← My tech corner</a>
+      <h1>Tech notes</h1>
+      <p>DevOps, infrastructure, software, and deployments.</p>
+    </div>
+    <img class="inner-photo" src="/assets/tech-desk.webp"
+         alt="A laptop and a hand-drawn diagram on a warm wood desk" width="900" height="600">
+  </header>
+
+        
+    <section class="tech-search" aria-label="Search tech articles">
+      <form id="tech-search-form" role="search">
+        <label for="tech-search-input">
+          Search all tech notes
+        </label>
+
+        <div class="tech-search-control">
+          <input id="tech-search-input"
+                 type="search"
+                 placeholder="Search articles..."
+                 autocomplete="off">
+          <button type="submit" class="tech-search-button">
+            Search
+          </button>
+        </div>
+      </form>
+
+      <p id="tech-search-status"
+         class="tech-search-status"
+         role="status"
+         aria-live="polite"></p>
+
+      <div id="tech-search-results"
+           class="tech-search-results"
+           hidden>
+      <a class="search-result-card"
+         href="/posts/aws-ec2-fundamentals/"
+         data-search="amazon ec2 fundamentals - a complete beginner&#39;s guide understand ec2 instance types, cpu, ram, ebs, iops, throughput, networking, and performance troubleshooting. aws cloud amazon ec2 fundamentals: a complete beginner’s guide have you ever wondered why a cloud server becomes slow even when its cpu and memory utilization look normal? to understand cloud infrastructure, we first need to understand the machine underneath our applications. whether we run a web application, a database, a github actions runner or an eks worker node, the underlying computing resources play an important role in performance. in this article, we will explore amazon ec2 from the ground up, using simple examples and comparisons with everyday computers. 1. what is amazon ec2? amazon ec2 stands for elastic compute cloud . it allows us to rent computing capacity in aws instead of purchasing physical servers. think of an ec2 instance as a computer running in an aws data center. like a laptop, it has cpu, memory, storage, networking and an operating system. flowchart td a[aws physical server] --&amp;gt; b[virtualization / nitro system] b --&amp;gt; c[ec2 instance a] b --&amp;gt; d[ec2 instance b] c --&amp;gt; e[cpu, ram, networking and os] d --&amp;gt; f[cpu, ram, networking and os] most ec2 instances are virtual machines with isolated resources on underlying physical hardware. aws also provides bare-metal instances for workloads that require direct access to physical server resources. 2. main components of ec2 component purpose laptop equivalent cpu executes instructions processor ram holds actively used data working memory storage stores files and data ssd or hard drive network interface communicates with other machines ethernet or wi-fi adapter gpu (optional) specialized parallel processing graphics card operating system manages hardware and software linux, windows or macos each component can influence application performance independently. 3. understanding cpu and vcpu cpu stands for central processing unit. it executes instructions, performs calculations, processes requests and runs application code. processor, core, thread and vcpu processor: a physical cpu chip. core: a processing unit inside the chip. hardware thread: a logical execution context within a core. vcpu: a logical cpu exposed to an ec2 instance. flowchart td p[physical processor] --&amp;gt; c1[core 1] p --&amp;gt; c2[core 2] c1 --&amp;gt; t1[thread 1 / vcpu 1] c1 --&amp;gt; t2[thread 2 / vcpu 2] c2 --&amp;gt; t3[thread 1 / vcpu 3] c2 --&amp;gt; t4[thread 2 / vcpu 4] this example illustrates a processor using simultaneous multithreading. many intel and amd ec2 instances expose two hardware threads per physical core, while aws graviton generally exposes one vcpu per physical core. the exact mapping depends on the instance type and cpu options. what does cpu utilization mean? for an instance with 8 vcpus: cpu utilization equivalent cpu capacity in use 25% 2 vcpus 50% 4 vcpus 75% 6 vcpus 100% 8 vcpus these are aggregate values, not necessarily the number of individual cpus that are fully busy. a single-threaded application can saturate one vcpu while overall cpu utilization remains low. when cpu demand exceeds available capacity, processes compete for cpu time. this can lead to slow requests, longer builds and delayed background jobs. 4. understanding ram ram stands for random access memory. it is temporary working memory used by the operating system and running applications. think about opening chrome, slack, vs code and docker on your laptop. each application uses some of the available memory. here is an illustrative ec2 instance with 16 gib of ram: component memory operating system 2 gib application a 4 gib application b 3 gib background processes 2 gib available 5 gib total 16 gib what happens when memory runs out? linux may reclaim cached memory, use swap if configured, or terminate processes through its out of memory (oom) mechanism when it cannot satisfy memory allocations. high memory usage alone does not necessarily indicate a problem: linux also uses otherwise idle memory for caching. available memory, swap activity and memory pressure provide additional context. what is swap? swap provides additional backing for memory pages. traditional disk-based swap is much slower than ram. compressed ram-based swap, such as zram, trades cpu time for improved effective memory capacity. ram is volatile, meaning its contents are generally lost when the machine is powered off. 5. ec2 storage: ebs vs instance store ec2 can use two main types of block storage: amazon ebs and instance store. flowchart td ec2[ec2 instance] --&amp;gt; local[instance store - local host storage] ec2 --&amp;gt; ebs[amazon ebs - attached block storage] feature ebs instance store location separate aws storage infrastructure local physical host persistence persistent, subject to deletion settings temporary survives instance stop yes no detach and reattach supported not supported resize generally supported fixed by instance type common usage os, application data, databases caches, scratch data, temporary files not every ec2 instance type provides instance store. instance store generally survives an ordinary reboot but not instance termination, stop or underlying disk failure. what is ebs? elastic block store provides block storage volumes that can be attached to ec2 instances in the same availability zone. an ebs volume behaves like a disk from the operating system’s perspective. an ec2 instance may have multiple ebs volumes, for example a root volume for the os and separate volumes for application data. ebs volume types volume type technology purpose gp2 general purpose ssd older generation with performance tied to volume size gp3 general purpose ssd separately configurable capacity, iops and throughput io1 provisioned iops ssd i/o-intensive workloads io2 provisioned iops ssd high-performance, high-durability workloads st1 throughput optimized hdd large sequential i/o workloads sc1 cold hdd infrequently accessed data ssd volumes are generally better suited to low-latency random access. hdd volumes are better suited to certain large sequential workloads. hdd ebs volumes cannot be used as boot volumes. 6. understanding storage performance four important measurements determine how a disk behaves. measurement meaning example capacity how much data can be stored 100 gib iops number of i/o operations per second 3,000 iops throughput amount of data transferred per second 125 mib/s latency time taken to complete an operation 1 ms (illustrative) iops iops stands for input/output operations per second. reading or writing many small files, such as during dependency installation, can require high iops. throughput throughput measures the amount of data transferred per second. reading a large docker image or copying a large file may require high throughput. how iops and throughput work together a simplified theoretical calculation is: throughput (mib/s) = iops × i/o size (kib) / 1024 for a disk with 3,000 iops and a throughput limit of 125 mib/s: i/o size throughput from iops effective theoretical throughput 4 kib 11.7 mib/s 11.7 mib/s 16 kib 46.9 mib/s 46.9 mib/s 64 kib 187.5 mib/s 125 mib/s 128 kib 375 mib/s 125 mib/s actual performance also depends on latency, queue depth, i/o patterns and instance-level limits. ec2 also has ebs performance limits suppose an ebs volume can provide 500 mib/s, but the ec2 instance can sustain only 250 mib/s of ebs throughput. in this simplified example, the instance becomes the bottleneck. flowchart td a[ec2 instance: 250 mib/s limit] &amp;lt;--&amp;gt; b[ebs volume: 500 mib/s limit] b --&amp;gt; c[effective maximum: 250 mib/s] increasing the volume’s performance alone will not resolve an instance-level bottleneck. multiple attached volumes may also share the instance’s aggregate ebs bandwidth. 7. gp2 vs gp3 we choose the ebs volume type separately from the ec2 instance type, subject to the launch configuration and supported options. with gp2, baseline iops are tied to capacity, generally at 3 iops per gib, subject to minimum and maximum limits. smaller volumes can temporarily burst above their baseline. with gp3, the baseline is 3,000 iops and 125 mib/s. additional performance can be provisioned independently of capacity within supported limits. capacity gp2 baseline iops gp3 baseline iops 100 gib 300 3,000 200 gib 600 3,000 500 gib 1,500 3,000 1,000 gib 3,000 3,000 these are baseline values, not maximum burst performance. example gp3 configuration volume_type = &amp;quot;gp3&amp;quot; volume_size = 100 iops = 6000 throughput = 250 this configures 100 gib capacity, 6,000 provisioned iops and 250 mib/s provisioned throughput. additional provisioned performance may incur additional charges. a bigger disk is not necessarily a faster disk, particularly when using gp3. 8. ec2 networking an elastic network interface (eni) acts like a virtual network adapter for an ec2 instance. flowchart td subgraph vpc subgraph privatesubnet[private subnet] a[ec2 instance] --&amp;gt; b[eni / private ip] end b --&amp;gt; c[application services] b --&amp;gt; d[database] end component purpose vpc isolated virtual network subnet network segment within a vpc eni virtual network adapter private ip internal network communication public ip public communication when routing permits security group stateful virtual firewall route table determines where traffic goes network performance bandwidth: amount of data transferred per second. latency: time taken for communication. pps: packets processed per second. connection tracking: capacity for tracked network connections. an instance may have unused cpu and memory but still experience slow downloads, api latency or connection failures because of networking constraints. 9. ec2 instance families aws provides different instance families for different workloads. family category common use t burstable general purpose small or intermittent workloads m general purpose web servers and general applications c compute optimized cpu-intensive processing and builds r memory optimized databases and caches i storage optimized fast local storage workloads d dense storage large local storage capacity g accelerated computing graphics and machine learning p accelerated computing ai training and scientific computing x memory optimized very large memory workloads hpc high-performance computing scientific simulations comparing compute and memory consider these three instance types with the same number of vcpus: instance category vcpus ram c6i.2xlarge compute optimized 8 16 gib m6i.2xlarge general purpose 8 32 gib r6i.2xlarge memory optimized 8 64 gib the right instance depends on which resources the workload needs, not simply which instance is larger. burstable instances and cpu credits t-family instances use cpu credits. they earn credits when running below their baseline cpu utilization and consume credits when running above it. one cpu credit represents one vcpu running at 100% utilization for one minute. in standard mode , running out of credits reduces performance toward the baseline. in unlimited mode , the instance can continue above baseline, potentially incurring surplus credit charges. a burstable instance may therefore behave differently from a general-purpose m-family instance during sustained cpu-intensive work. 10. ec2 instance naming conventions consider m7gd.2xlarge : part meaning m general-purpose family 7 seventh generation g aws graviton processor d local instance store included 2xlarge instance size common attributes include i for intel, a for amd, g for graviton, d for instance store, n for network and ebs optimization, and b for block storage optimization. naming details can vary by family. instance sizes m6i instance vcpus ram m6i.large 2 8 gib m6i.xlarge 4 16 gib m6i.2xlarge 8 32 gib m6i.4xlarge 16 64 gib m6i.8xlarge 32 128 gib m6i.16xlarge 64 256 gib m6i.32xlarge 128 512 gib processor architecture processor architecture intel x86_64 amd x86_64 aws graviton arm64 processor architecture matters when choosing amis, compiling software or building docker images. software built for x86_64 generally cannot execute natively on arm64 without a compatible build or emulation. 11. ami: amazon machine image an ami is a template for launching an ec2 instance. it defines the initial operating system and may include preinstalled software and configurations. examples include amazon linux, ubuntu, windows server and bottlerocket. flowchart td a[ami: os and initial software] --&amp;gt; b[ec2 instance 1] a --&amp;gt; c[ec2 instance 2] a --&amp;gt; d[ec2 instance 3] the ami determines the initial software environment. the instance type determines the hardware resource configuration. the ami architecture must be compatible with the instance type. 12. ec2 purchasing options option description on-demand pay for usage without long-term commitment spot discounted spare capacity that can be interrupted reserved instances billing discounts for eligible commitments savings plans discounts for a usage spending commitment dedicated hosts physical servers dedicated to your use purchasing options affect cost, tenancy or availability characteristics. an on-demand and a spot instance of the same type have the same instance-type resource specifications. 13. putting everything together here is an example of a complete ec2 configuration: component configuration instance type m6i.2xlarge processor architecture x86_64 vcpus 8 ram 32 gib operating system amazon linux ebs volume type gp3 ebs capacity 100 gib provisioned iops 3,000 provisioned throughput 125 mib/s network vpc, subnet, eni and security group purchasing option on-demand flowchart td a[ec2: m6i.2xlarge] --&amp;gt; b[8 vcpus] a --&amp;gt; c[32 gib ram] a --&amp;gt; d[amazon linux ami] a --&amp;gt; e[eni / networking] a --&amp;gt; f[100 gib gp3 ebs] f --&amp;gt; g[3000 iops] f --&amp;gt; h[125 mib/s throughput] terraform launch template example resource &amp;quot;aws_launch_template&amp;quot; &amp;quot;example&amp;quot; { name_prefix = &amp;quot;ec2-example-&amp;quot; image_id = var.ami_id instance_type = &amp;quot;m6i.2xlarge&amp;quot; block_device_mappings { device_name = &amp;quot;/dev/xvda&amp;quot; ebs { volume_type = &amp;quot;gp3&amp;quot; volume_size = 100 iops = 3000 throughput = 125 encrypted = true delete_on_termination = true } } } this is an illustrative launch template, not a complete deployment. supply a compatible ami id and verify its root device name. the instance still needs appropriate networking and other launch settings. the deletion setting means this volume is deleted when its instance terminates. 14. troubleshooting a slow ec2 instance when an application becomes slow, do not immediately assume it needs a bigger machine. first identify the resource bottleneck. possible bottleneck common symptom cpu slow computation, high request latency memory swapping, allocation failures, oom errors disk capacity failed writes, full filesystems disk iops slow small-file operations disk throughput slow large-file transfers network slow downloads, packet drops, timeouts cpu credits reduced sustained cpu performance in standard mode useful linux commands # processor information lscpu # cpu and process utilization top # memory and swap usage free -h # filesystem usage df -h # attached block devices lsblk # disk performance (requires sysstat on many distributions) iostat -xz 1 # system load uptime # network interfaces ip addr # network connection summary ss -s # operating system information cat /etc/os-release these commands are intended for general linux systems. specialized operating systems such as bottlerocket use different access methods. aws cloudwatch metrics resource useful metrics cpu cpuutilization cpu credits cpucreditbalance memory mem_used_percent (cloudwatch agent) filesystem capacity disk_used_percent (cloudwatch agent) ebs operations volumereadops, volumewriteops ebs transferred bytes volumereadbytes, volumewritebytes ebs congestion volumequeuelength network networkin, networkout instance health statuscheckfailed ebs operations and byte metrics are counts over the selected period; divide by the period in seconds to calculate rates when using the sum statistic. memory and filesystem capacity require an agent or another monitoring solution because standard ec2 metrics do not report them by default. 15. real-world example: a slow github runner imagine a runner hosted on an ec2 instance that has 8 vcpus, 32 gib ram and a 100 gib gp3 volume. during a docker build, the runner downloads dependencies, extracts files, compiles code and writes image layers to disk. suppose monitoring shows: resource illustrative utilization cpu 35% memory 45% disk i/o capacity 99% network capacity 30% in this example, disk i/o is the likely bottleneck even though cpu and ram are available. before changing the instance size, investigate disk latency, iops, throughput, queue depth and the instance-level ebs limits. this same principle applies to an eks worker node: workloads running on a shared machine can compete for its available resources. kubernetes-specific scheduling and resource management deserve a separate lesson. 16. ec2 cheat sheet term simple meaning ec2 cloud computing instance instance type hardware resource configuration vcpu logical processing unit ram temporary working memory ami machine image used at launch ebs attached block storage gp2 / gp3 general-purpose ssd volume types io2 provisioned iops ssd instance store temporary local storage iops disk operations per second throughput data transferred per second latency time taken to complete an operation eni virtual network adapter nitro aws virtualization and hardware offloading system launch template reusable ec2 launch configuration auto scaling group manages a fleet of ec2 instances cloudwatch aws monitoring service conclusion an ec2 instance is more than cpu and memory. its overall performance depends on cpu capacity, memory availability, disk capacity, iops, throughput, network performance and operating system behavior. the key to troubleshooting infrastructure is identifying the actual bottleneck before changing resources. understanding ec2 provides a strong foundation for learning eks worker nodes, kubernetes resource management, autoscaling and application performance. official aws references amazon ec2 instance types ec2 instance naming conventions amazon ebs volume types amazon ebs i/o characteristics ebs-optimized instances ec2 network bandwidth burstable performance instances amazon machine images ec2 cloudwatch metrics all resource usage scenarios in this article are illustrative, not measurements from a production environment. instance examples use selected established families rather than an exhaustive or latest-generation catalog. check aws documentation for current limits and availability. "
+         hidden>
+        <span class="search-result-module">AWS Cloud</span>
+        <h3>Amazon EC2 Fundamentals - A Complete Beginner&#39;s Guide</h3>
+        <p>Understand EC2 instance types, CPU, RAM, EBS, IOPS, throughput, networking, and performance troubleshooting.</p>
+      </a>
+      <a class="search-result-card"
+         href="/posts/rabbitmq-admin-management/"
+         data-search="understanding rabbitmq admin and management exploring rabbitmq administration, users, virtual hosts, policies, limits, clusters, and federation. rabbitmq understanding rabbitmq admin and management learning about the different options available under the admin tab. rabbitmq is more than just exchanges, queues, producers, and consumers. it also provides tools to manage users, security, policies, resources, and communication between brokers. let’s understand each section. users the users section manages rabbitmq accounts. every application or administrator connecting to rabbitmq needs appropriate credentials and permissions. for example: admin - administrative tasks email-service - application publishing or consuming messages monitoring - monitoring access rabbitmq users can have different management tags and permissions. permissions can control which resources a user can configure, publish to, or consume from. virtual hosts a virtual host, or vhost, provides logical separation inside a rabbitmq broker. for example: / - default virtual host email-service - email messaging notifications - notification messaging each vhost has its own queues, exchanges, bindings, permissions, and policies. an application connected to one vhost cannot directly access queues in another vhost. cross-vhost communication requires an additional mechanism, such as federation or an application bridge. feature flags feature flags help rabbitmq manage compatibility and internal capabilities across versions. they are especially important during rolling cluster upgrades. some feature flags can become required in newer releases. feature flags should not be changed casually in a production environment. deprecated features this section helps administrators identify features that rabbitmq plans to remove or disable. for example, classic queue mirroring was deprecated before being removed in rabbitmq 4.0. checking deprecated features before a major upgrade helps identify migration work. policies policies automatically apply supported configuration settings to matching queues or exchanges. a policy usually includes: name pattern apply-to target definition priority for example, a policy with the pattern ^email_ could match queues such as: email_notifications email_retries policies can configure supported settings such as message ttl, dead-letter exchanges, queue length limits, and federation. if several regular policies match the same resource, rabbitmq uses the matching policy with the highest priority. operator policies are a separate mechanism administrators can use to enforce resource guardrails. limits limits help protect rabbitmq resources from excessive usage. for example: maximum connections per vhost maximum queues per vhost connection and channel limits queue length limits different types of limits are configured using different mechanisms. limits are useful when multiple services share a rabbitmq cluster. cluster the cluster section provides information about rabbitmq nodes. a rabbitmq cluster may contain several nodes working together. cluster administration involves concepts such as: node health running and stopped nodes cluster membership resource usage queue placement for example, a quorum queue may have a leader on one node and followers on other nodes. clustering and federation are different concepts. a rabbitmq cluster groups nodes into one logical broker environment, while federation connects separate brokers or clusters. federation upstreams federation allows rabbitmq brokers or virtual hosts to exchange messages without joining the same cluster. an upstream defines the source endpoint that a downstream rabbitmq broker connects to. for example: broker a - upstream broker b - downstream broker b configures a federation upstream pointing to broker a. an upstream definition can contain: name uri connection settings federation behavior settings creating an upstream definition alone does not mean messages will start flowing. a federation policy is also required. federation upstream sets an upstream set groups one or more upstream definitions. for example: broker-a broker-b these can belong to an upstream set named notification-sources . a federation policy can reference the set rather than each upstream individually. rabbitmq also provides an implicit upstream set named all , containing the upstreams defined in that virtual host. upstream sets are useful when working with multiple source brokers. federation policies federation policies determine which exchanges or queues should participate in federation. for example: upstream: broker-a exchange: notifications policy pattern: ^notifications$ apply to: exchanges the policy tells rabbitmq to federate matching exchanges using the configured upstream. exchange federation and queue federation work differently. exchange federation forwards publications between federated exchanges according to federation routing behavior. queue federation connects queues and moves messages according to consumer demand and federation configuration. federation status federation status helps administrators troubleshoot federation links. this section can show information such as: upstream name federation link state source and destination information connection errors a federation upstream may be configured without any active link. to investigate federation problems, check both the federation policy and the federation status. what i learned rabbitmq administration includes more than managing queues. users and permissions control access. virtual hosts provide logical separation. policies configure resource behavior. limits help protect broker resources. feature flags and deprecated features matter during upgrades. clusters manage groups of rabbitmq nodes. federation connects separate messaging environments. federation upstreams define where to connect. federation policies determine what to federate. federation status helps monitor active links. references rabbitmq management rabbitmq policies rabbitmq federation rabbitmq federation reference rabbitmq virtual hosts "
+         hidden>
+        <span class="search-result-module">RabbitMQ</span>
+        <h3>Understanding RabbitMQ Admin and Management</h3>
+        <p>Exploring RabbitMQ administration, users, virtual hosts, policies, limits, clusters, and federation.</p>
+      </a>
+      <a class="search-result-card"
+         href="/posts/rabbitmq-classic-vs-quorum-queues/"
+         data-search="rabbitmq classic vs mirrored vs quorum queues understanding classic queues, classic mirrored queues, quorum queues, and what changed in rabbitmq 4.x. rabbitmq rabbitmq classic vs mirrored vs quorum queues while exploring rabbitmq 4.3.2, i noticed that i could create a classic queue or a quorum queue , but there was no option for a classic mirrored queue. why? rabbitmq removed classic queue mirroring in version 4.0, but regular classic queues are still supported. let’s understand the differences. what is a classic queue? a classic queue is the traditional queue type in rabbitmq. it stores messages until they are consumed and acknowledged. in rabbitmq 4.x, a classic queue resides on a single rabbitmq node and does not have replicas on other cluster nodes. example: producer → exchange → classic queue → consumer if the node hosting that queue becomes unavailable, the queue will also be unavailable until it can recover. classic queues are useful when queue replication is not required. what is a classic mirrored queue? in older rabbitmq versions, classic queues could be mirrored across multiple cluster nodes. for example, in a three-node cluster: node 1: queue master node 2: queue mirror node 3: queue mirror the purpose was to provide high availability by maintaining copies of queue data on other nodes. rabbitmq administrators could enable mirroring using policies. for example, older rabbitmq configurations could use: {&amp;quot;ha-mode&amp;quot;:&amp;quot;all&amp;quot;,&amp;quot;ha-sync-mode&amp;quot;:&amp;quot;automatic&amp;quot;} this policy requested mirroring across all eligible cluster nodes with automatic synchronization. however, classic mirroring had limitations, particularly around synchronization, failures, and network partitions. rabbitmq deprecated classic mirroring and removed it in version 4.0. important: classic mirrored queues are no longer supported in rabbitmq 4.x. what is a quorum queue? a quorum queue is a durable, replicated queue designed for high availability and data safety. quorum queues use the raft consensus algorithm . a quorum queue can have multiple members across different rabbitmq cluster nodes. for example: node 1: leader node 2: follower node 3: follower the members coordinate to replicate messages and maintain a consistent state. for a three-member quorum queue, at least two members must be available to maintain a majority. if one member fails, the remaining two can continue processing messages. if two members fail, the queue loses its majority and becomes unavailable until enough members recover. quorum queues are generally recommended when replicated, highly available work queues are needed. classic vs mirrored vs quorum classic queue supported in rabbitmq 3.7 and 4.3 does not replicate across nodes in rabbitmq 4.x supports message priorities suitable when queue replication is not required classic mirrored queue supported in older rabbitmq 3.x releases removed in rabbitmq 4.0 replicated queue data using classic mirroring used legacy high-availability policies quorum queue introduced in rabbitmq 3.8 supported in rabbitmq 4.3 uses raft consensus for replication requires a majority of configured members for availability does not support classic per-message priority queues what changed in rabbitmq 4.0? rabbitmq 4.0 removed classic queue mirroring. this does not mean classic queues were removed. rabbitmq still supports: classic queues quorum queues streams streams are a different data structure designed for retained messages, replay, and event streaming. for applications that previously depended on classic mirrored queues, quorum queues are the main alternative for replicated work queues. however, quorum queues have different behavior and feature support, so applications should be reviewed before migration. my rabbitmq docker experiment i started rabbitmq 4.3.2 locally using docker. i opened the rabbitmq management ui and explored the available queue types. i noticed that classic queues were supported, but classic mirroring was not available. rabbitmq management dashboard this screenshot shows the queue types available in my rabbitmq environment. because my docker environment contains only one rabbitmq node, i can explore classic and quorum queues, but i cannot demonstrate multi-node replication or failover. what i learned the biggest lesson is that classic queue and classic mirrored queue are not the same thing . a classic queue can exist without replication. classic mirroring was an older mechanism for replicating classic queues across nodes. quorum queues provide a newer, consensus-based replication mechanism. rabbitmq 4.x continues to support classic queues, but classic mirroring has been removed. key takeaway: quorum queues are the recommended choice for data safety when replicated rabbitmq work queues are required. they provide majority-based failover rather than legacy classic mirroring. references rabbitmq classic queues rabbitmq quorum queues classic queue mirroring in v3.13 rabbitmq 4.0 release notes "
+         hidden>
+        <span class="search-result-module">RabbitMQ</span>
+        <h3>RabbitMQ Classic vs Mirrored vs Quorum Queues</h3>
+        <p>Understanding classic queues, classic mirrored queues, quorum queues, and what changed in RabbitMQ 4.x.</p>
+      </a>
+      <a class="search-result-card"
+         href="/posts/what-is-rabbitmq/"
+         data-search="what is rabbitmq? a simple introduction to rabbitmq and how applications communicate using messages. rabbitmq what is rabbitmq? rabbitmq is a message broker . it helps different applications communicate by sending and receiving messages. instead of one application talking directly to another, it can send a message through rabbitmq. a simple example imagine a user signs up on a website. the website app creates the new user. the website app sends a message to rabbitmq. rabbitmq routes the message to a queue. the email service reads the message. the email service sends a welcome email. this helps the website app and email service work independently. simple diagram website app → rabbitmq exchange → queue → email service | | | | creates new user sends welcome email how rabbitmq works the basic message flow looks like this: producer → exchange → queue → consumer producer: the application that sends a message. exchange: decides where the message should go. queue: stores the message until it is processed. consumer: the application that receives and handles the message. why use rabbitmq? rabbitmq helps applications: communicate asynchronously reduce direct dependency between services process background tasks handle spikes in traffic distribute work between consumers "
+         hidden>
+        <span class="search-result-module">RabbitMQ</span>
+        <h3>What is RabbitMQ?</h3>
+        <p>A simple introduction to RabbitMQ and how applications communicate using messages.</p>
+      </a>
+      <a class="search-result-card"
+         href="/posts/nodewise-kubernetes-capacity-planner/"
+         data-search="a simple kubernetes node capacity planner choose a node, enter your pod requests, and see how many pods fit—with the maths explained. eks / kubernetes how many pods can one node hold? this simple planner compares cpu requests, memory requests, and available pod slots. try the planner open the node capacity planner choose your node size, enter the resource requests for one pod, and add the number of pods you want to run. the result shows additional pods per node and the number of identical nodes needed. extra settings let you use actual allocatable resources, change the pod limit, and account for existing workloads or daemonsets on each node. the default system reserve and pod limit are examples, not universal defaults. this is a learning estimate. actual scheduling also depends on affinity, taints, storage, and networking. plan separately for node failures and availability. "
+         hidden>
+        <span class="search-result-module">EKS / Kubernetes</span>
+        <h3>A simple Kubernetes node capacity planner</h3>
+        <p>Choose a node, enter your pod requests, and see how many pods fit—with the maths explained.</p>
+      </a>
+      <a class="search-result-card"
+         href="/posts/example-my-first-tech-note/"
+         data-search="example: how i write a troubleshooting note a sample write-up you can copy when you want to turn a problem you solved into a post. linux &amp; troubleshooting the problem imagine i deployed a change and the application stopped answering. i’d start this note with what i saw and when it happened. what i checked confirm whether the problem affects one page or the whole app. look for a recent change that could explain it. write down one observation from the logs or dashboard before trying a fix. what i learned a useful note explains how i knew which change helped. i’d include the result i saw after the fix and one thing i’d check earlier next time. "
+         hidden>
+        <span class="search-result-module">Linux &amp; Troubleshooting</span>
+        <h3>Example: How I write a troubleshooting note</h3>
+        <p>A sample write-up you can copy when you want to turn a problem you solved into a post.</p>
+      </a>
+      <a class="search-result-card"
+         href="/posts/what-is-kubernetes/"
+         data-search="what is kubernetes? a beginner’s note on pods, deployments, and how kubernetes keeps an app running. eks / kubernetes what is kubernetes? why amazon eks? imagine you have developed an application and deployed it on a server. everything is working fine. but what happens if: your application crashes? thousands of users start accessing it? you need to run multiple copies of your application? you want to deploy a new version without downtime? managing all of this manually can become difficult, especially when you have many applications. this is where kubernetes comes in. what is kubernetes? kubernetes (k8s) is an open-source platform used to manage containerized applications. in simple terms, kubernetes helps us deploy, manage, scale, and recover applications running in containers. for example, imagine you have an application running in three containers. you tell kubernetes: “i want three copies of my application running.” kubernetes works to make sure those three copies stay running. if one crashes, kubernetes can replace it automatically. if traffic increases, kubernetes can scale the application when autoscaling is configured. this is called container orchestration . why do we need kubernetes? kubernetes helps with: self-healing: replaces failed containers or pods. scaling: increases or decreases application replicas when configured. load balancing: distributes traffic across application pods using services. rolling updates: deploys new application versions gradually. desired state: continuously works to maintain the configuration we define. instead of managing every container manually, we tell kubernetes what we want, and it works to maintain that state. why amazon eks? now that we understand kubernetes, let’s see why we use amazon eks. we can install and manage kubernetes ourselves on servers such as amazon ec2 instances. but running kubernetes involves managing the control plane, maintaining its availability, handling upgrades, and configuring infrastructure. amazon elastic kubernetes service (eks) is aws’s managed kubernetes service. with standard eks, aws manages the kubernetes control plane for us. this includes managing core control plane components and their availability. our applications can run on amazon ec2 worker nodes or aws fargate. we are still responsible for deploying and managing our applications, and some infrastructure responsibilities depend on the eks configuration. kubernetes vs amazon eks kubernetes amazon eks open-source container orchestration platform aws-managed kubernetes service can be installed and managed on your own infrastructure aws manages the kubernetes control plane you manage the control plane when self-hosting aws handles control plane availability and maintenance can run across different environments integrates with aws services simple way to remember docker / containers: package and run our applications. kubernetes: manages containerized applications. amazon eks: runs kubernetes on aws with an aws-managed control plane. final thoughts kubernetes helps us manage applications reliably without manually controlling every container. amazon eks makes running kubernetes on aws easier by removing much of the work involved in managing the kubernetes control plane. in the next post, we’ll explore how kubernetes works internally, including pods, nodes, deployments, and services. references: kubernetes documentation amazon eks documentation "
+         hidden>
+        <span class="search-result-module">EKS / Kubernetes</span>
+        <h3>What is Kubernetes?</h3>
+        <p>A beginner’s note on Pods, Deployments, and how Kubernetes keeps an app running.</p>
+      </a>
+      <a class="search-result-card"
+         href="/posts/when-a-pod-keeps-restarting/"
+         data-search="when a kubernetes pod keeps restarting a sample troubleshooting note with the commands i’d start with and what each one can tell me. eks / kubernetes when i see a pod restarting, the question i want to answer first is: what happened just before the last restart? start with the pod kubectl describe pod pod_name -n namespace kubectl logs pod_name -n namespace --previous the first command shows pod details and recent events. the second asks for logs from the previous container instance, when those logs are available. for a pod with multiple containers, add -c container_name to the logs command. write down what changed did a deployment or configuration change happen around the first restart? does the previous container state show a reason such as oomkilled ? do the events mention a failing health check? once i have an answer, i’d add the symptoms, the change i made, and the observation that confirmed it helped. this sample is a starting point for a future write-up of a real issue. "
+         hidden>
+        <span class="search-result-module">EKS / Kubernetes</span>
+        <h3>When a Kubernetes pod keeps restarting</h3>
+        <p>A sample troubleshooting note with the commands I’d start with and what each one can tell me.</p>
+      </a></div>
+    </section>
+
+    <style>
+      .tech-search-control {
+        display:flex;
+        gap:10px;
+        align-items:stretch;
+      }
+      .tech-search-control input {
+        flex:1;
+        min-width:0;
+      }
+      .tech-search-button {
+        padding:0 20px;
+        border:0;
+        border-radius:12px;
+        background:#496445;
+        color:white;
+        font:inherit;
+        font-weight:600;
+        cursor:pointer;
+      }
+      .tech-search-button:hover {
+        background:#334d30;
+      }
+      #tech-browse[hidden],
+      #tech-search-results[hidden],
+      .search-result-card[hidden] {
+        display:none!important;
+      }
+      @media(max-width:480px) {
+        .tech-search-button {
+          padding:0 12px;
+        }
+      }
+    </style>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('tech-search-form');
+        const input = document.getElementById('tech-search-input');
+        const status = document.getElementById('tech-search-status');
+        const results = document.getElementById('tech-search-results');
+        const browse = document.getElementById('tech-browse');
+
+        if (!form || !input || !status || !results || !browse) return;
+
+        const cards = Array.from(
+          results.querySelectorAll('.search-result-card')
+        );
+
+        function updateSearch() {
+          const words = input.value
+            .toLowerCase()
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
+
+          if (!words.length) {
+            browse.hidden = false;
+            results.hidden = true;
+            status.textContent = '';
+            return;
+          }
+
+          browse.hidden = true;
+          results.hidden = false;
+
+          let total = 0;
+
+          for (const card of cards) {
+            const text = card.getAttribute('data-search') || '';
+            const matches = words.every(word => text.includes(word));
+
+            card.hidden = !matches;
+            if (matches) total++;
+          }
+
+          status.textContent = total
+            ? total + (total === 1 ? ' article found' : ' articles found')
+            : 'No matching articles found.';
+        }
+
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          updateSearch();
+        });
+
+        input.addEventListener('input', updateSearch);
+
+        const initialQuery = new URLSearchParams(
+          window.location.search
+        ).get('q');
+
+        if (initialQuery) input.value = initialQuery;
+        updateSearch();
+      });
+    </script>
+
+        <section id="tech-browse" aria-label="Tech modules">
+          <div class="module-grid"><a class="module-card" href="/topics/tech/eks-kubernetes/">
+      <span class="module-icon" aria-hidden="true">☸</span>
+      <h2>EKS / Kubernetes</h2>
+      <p>Pods, Deployments, Services, clusters, and troubleshooting.</p>
+      <span class="module-count">
+        3 articles
+        <span aria-hidden="true">↗</span>
+      </span>
+    </a><a class="module-card" href="/topics/tech/rabbitmq/">
+      <span class="module-icon" aria-hidden="true">✉</span>
+      <h2>RabbitMQ</h2>
+      <p>Exchanges, queues, federation, and quorum queues.</p>
+      <span class="module-count">
+        3 articles
+        <span aria-hidden="true">↗</span>
+      </span>
+    </a><a class="module-card" href="/topics/tech/dns/">
+      <span class="module-icon" aria-hidden="true">◎</span>
+      <h2>DNS &amp; Domains</h2>
+      <p>DNS records, domain setup, and email authentication.</p>
+      <span class="module-count">
+        0 articles
+        <span aria-hidden="true">↗</span>
+      </span>
+    </a><a class="module-card" href="/topics/tech/aws/">
+      <span class="module-icon" aria-hidden="true">☁</span>
+      <h2>AWS Cloud</h2>
+      <p>AWS services, architecture, IAM, and cloud infrastructure.</p>
+      <span class="module-count">
+        1 article
+        <span aria-hidden="true">↗</span>
+      </span>
+    </a><a class="module-card" href="/topics/tech/networking/">
+      <span class="module-icon" aria-hidden="true">⇄</span>
+      <h2>Networking &amp; Load Balancers</h2>
+      <p>VPCs, subnets, routing, ALB, NLB, and HAProxy.</p>
+      <span class="module-count">
+        0 articles
+        <span aria-hidden="true">↗</span>
+      </span>
+    </a><a class="module-card" href="/topics/tech/cloudflare/">
+      <span class="module-icon" aria-hidden="true">◈</span>
+      <h2>Cloudflare</h2>
+      <p>Workers, Pages, DNS, security rules, and Zero Trust.</p>
+      <span class="module-count">
+        0 articles
+        <span aria-hidden="true">↗</span>
+      </span>
+    </a><a class="module-card" href="/topics/tech/terraform/">
+      <span class="module-icon" aria-hidden="true">◆</span>
+      <h2>Terraform</h2>
+      <p>Infrastructure as code, modules, state, and workflows.</p>
+      <span class="module-count">
+        0 articles
+        <span aria-hidden="true">↗</span>
+      </span>
+    </a><a class="module-card" href="/topics/tech/docker/">
+      <span class="module-icon" aria-hidden="true">▣</span>
+      <h2>Docker &amp; Containers</h2>
+      <p>Dockerfiles, images, Compose, and container troubleshooting.</p>
+      <span class="module-count">
+        0 articles
+        <span aria-hidden="true">↗</span>
+      </span>
+    </a><a class="module-card" href="/topics/tech/cicd/">
+      <span class="module-icon" aria-hidden="true">⑂</span>
+      <h2>CI/CD &amp; GitHub</h2>
+      <p>Git, GitHub, pipelines, deployments, and automation.</p>
+      <span class="module-count">
+        0 articles
+        <span aria-hidden="true">↗</span>
+      </span>
+    </a><a class="module-card" href="/topics/tech/monitoring/">
+      <span class="module-icon" aria-hidden="true">◉</span>
+      <h2>Monitoring &amp; Observability</h2>
+      <p>Datadog, metrics, dashboards, logs, and alerts.</p>
+      <span class="module-count">
+        0 articles
+        <span aria-hidden="true">↗</span>
+      </span>
+    </a><a class="module-card" href="/topics/tech/security/">
+      <span class="module-icon" aria-hidden="true">♢</span>
+      <h2>Security &amp; TLS</h2>
+      <p>Certificates, SSL/TLS, access controls, and vulnerabilities.</p>
+      <span class="module-count">
+        0 articles
+        <span aria-hidden="true">↗</span>
+      </span>
+    </a><a class="module-card" href="/topics/tech/linux/">
+      <span class="module-icon" aria-hidden="true">⌘</span>
+      <h2>Linux &amp; Troubleshooting</h2>
+      <p>Commands, debugging, server operations, and incident notes.</p>
+      <span class="module-count">
+        1 article
+        <span aria-hidden="true">↗</span>
+      </span>
+    </a></div>
+        </section>
+      </main>
+    <footer class="shell footer">
+      <a href="/">My little corner</a>
+      <span>DevOps, crochet, and DIY.</span>
+    </footer>
+  <script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'neutral',
+    securityLevel: 'strict'
+  });
+  </script>
+  </body></html>
