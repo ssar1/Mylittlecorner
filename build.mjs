@@ -257,6 +257,19 @@ function page(title, description, content, active) {
     <title>${title ? esc(title)+' | ' : ''}${brand}</title>
     <link rel="canonical" href="https://retechnotes.online/">
     <meta name="description" content="${esc(description)}">
+    <!-- Open Graph -->
+    <meta property="og:title" content="${title ? esc(title) + ' | ' : ''}ReTechNotes">
+    <meta property="og:description" content="${esc(description)}">
+    <meta property="og:site_name" content="ReTechNotes">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:image" content="https://retechnotes.online/assets/img/og-image.png">
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${title ? esc(title) + ' | ' : ''}ReTechNotes">
+    <meta name="twitter:description" content="${esc(description)}">
+    <meta name="twitter:image" content="https://retechnotes.online/assets/img/og-image.png">. 
     <meta name="theme-color" content="#faf5ea">
     <link rel="stylesheet" href="/assets/${stylesheetName}">
     <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
@@ -528,6 +541,12 @@ content = content.replace(
   `<link rel="canonical" href="${canonicalUrl}">`
 );
 
+content = content.replace(
+  '</head>',
+  `<meta property="og:url" content="${canonicalUrl}">
+  </head>`
+);
+
 await writeFile(join(folder,'index.html'),content);
 }
 
@@ -535,6 +554,8 @@ await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
 
 await cp(join(root,'sitemap.xml'),join(output,'sitemap.xml'));
+await cp(join(root,'ads.txt'),join(output,'ads.txt'));
+await cp(join(root,'robots.txt'),join(output,'robots.txt'));
 
 await cp(
   join(root,'googleb0552bc1797860b0.html'),
