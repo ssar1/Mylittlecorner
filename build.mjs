@@ -242,8 +242,7 @@ const prettyDate = date =>
 const postUrl = post=>'/posts/'+post.slug+'/';
 const brand = esc(config.title);
 
-
-function page(title, description, content, active) {
+function page(title, description, content, active, pagePath = active) {
   const nav = [
     ['/','Home'],
     ['/archive/','My tech corner'],
@@ -256,16 +255,15 @@ function page(title, description, content, active) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${title ? esc(title)+' | ' : ''}${brand}</title>
-    <link rel="canonical" href="https://retechnotes.online/">
+    <link rel="canonical" href="${esc(new URL(pagePath, 'https://retechnotes.online').href)}">
     <meta name="description" content="${esc(description)}">
     <meta name="theme-color" content="#faf5ea">
     <link rel="stylesheet" href="/assets/${stylesheetName}">
     <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
     <link rel="stylesheet"
   href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github-dark.min.css">
-    <script async
-      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1479714320872261"
-      crossorigin="anonymous"></script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1479714320872261"
+     crossorigin="anonymous"></script>
   </head>
   <body${active==='/'?' class="home"':''}>
     <a class="skip" href="#main">Skip to content</a>
@@ -613,7 +611,7 @@ await write('/archive/',page(
       <span class="learning-arrow" aria-hidden="true">→</span>
     </a>
   `,
-  '/archive/'
+  '/archive/',postUrl(posts)
 ));
 
 async function galleryFiles(folder) {
@@ -774,7 +772,7 @@ for (const [key,c] of Object.entries(categories)) {
           ${moduleCards()}
         </section>
       `,
-      '/archive/'
+      '/archive/',postUrl(posts)
     ));
 
     continue;
@@ -794,7 +792,7 @@ for (const [key,c] of Object.entries(categories)) {
 
       ${rows(posts.filter(p=>p.category===key))}
     `,
-    '/archive/'
+    '/archive/',postUrl(posts)
   ));
 }
 
@@ -824,7 +822,7 @@ for (const [key,m] of Object.entries(techModules)) {
         ${rows(modulePosts)}
       </section>
     `,
-    '/archive/'
+    '/archive/',postUrl(post)
   ));
 }
 
@@ -859,7 +857,7 @@ for (const post of posts) {
         <div class="prose">${post.html}</div>
       </article>
     `,
-    '/archive/'
+    '/archive/',postUrl(posts)
   ));
 }
 
