@@ -261,6 +261,17 @@ function page(title, description, content, active) {
     <meta property="og:title" content="${title ? esc(title) + ' | ' : ''}ReTechNotes">
     <meta property="og:description" content="${esc(description)}">
     <meta property="og:site_name" content="ReTechNotes">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "ReTechNotes",
+      "alternateName": "My Little Corner",
+      "url": "https://retechnotes.online/",
+      "description": "Educational technology notes, DevOps guides, crochet, and creative projects.",
+      "inLanguage": "en-US"
+   }
+   </script>
     <meta property="og:type" content="website">
     <meta property="og:locale" content="en_US">
     <meta property="og:image" content="https://retechnotes.online/assets/img/og-image.png">
@@ -269,7 +280,7 @@ function page(title, description, content, active) {
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${title ? esc(title) + ' | ' : ''}ReTechNotes">
     <meta name="twitter:description" content="${esc(description)}">
-    <meta name="twitter:image" content="https://retechnotes.online/assets/img/og-image.png">. 
+    <meta name="twitter:image" content="https://retechnotes.online/assets/img/og-image.png">
     <meta name="theme-color" content="#faf5ea">
     <link rel="stylesheet" href="/assets/${stylesheetName}">
     <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
@@ -292,6 +303,7 @@ function page(title, description, content, active) {
     <footer class="shell footer">
       <a href="/">${brand}</a>
       <span>${esc(config.footer)}</span>
+      <a href="/privacy/">Privacy Policy</a>
     </footer>
   <script type="module">
   import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
@@ -782,6 +794,24 @@ await write('/about/',page(
   '/about/'
 ));
 
+// PRIVACY POLICY
+const privacy = await readFile(
+  join(root, 'privacy.md'), 'utf8'
+);
+
+await write('/privacy/', page(
+  'Privacy Policy',
+  'Privacy policy for ReTechNotes.',
+  `
+    <article class="article">
+      <div class="prose">
+        ${markdown(privacy)}
+      </div>
+    </article>
+  `,
+  '/privacy/'
+));
+
 // TECH MODULES
 for (const [key,c] of Object.entries(categories)) {
   if (key === 'tech') {
@@ -860,7 +890,24 @@ for (const [key,m] of Object.entries(techModules)) {
 // ARTICLE PAGES
 for (const post of posts) {
   const isTech = techTopics.includes(post.category);
-
+  const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": post.title,
+  "description": post.summary,
+  "datePublished": post.date,
+  "url": "https://retechnotes.online" + postUrl(post),
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://retechnotes.online" + postUrl(post)
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ReTechNotes",
+    "url": "https://retechnotes.online/"
+  },
+  "inLanguage": "en-US"
+};
   await write(postUrl(post),page(
     post.title,
     post.summary,
@@ -886,6 +933,9 @@ for (const post of posts) {
         <h1>${esc(post.title)}</h1>
         <p class="dek">${esc(post.summary)}</p>
         <div class="prose">${post.html}</div>
+        <script type="application/ld+json">
+        ${JSON.stringify(articleSchema).replace(/</g, '\\u003c')} 
+        </script>
       </article>
     `,
     '/archive/'
@@ -914,6 +964,7 @@ const sitePaths = [
   '/',
   '/archive/',
   '/about/',
+  '/privacy/',
   '/hobbies/',
   '/hobbies/photography/',
   '/hobbies/crafts/',
