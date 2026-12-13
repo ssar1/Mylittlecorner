@@ -242,7 +242,7 @@ const prettyDate = date =>
 const postUrl = post=>'/posts/'+post.slug+'/';
 const brand = esc(config.title);
 
-function page(title, description, content, active, pagePath = active) {
+function page(title, description, content, active) {
   const nav = [
     ['/','Home'],
     ['/archive/','My tech corner'],
@@ -255,7 +255,7 @@ function page(title, description, content, active, pagePath = active) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${title ? esc(title)+' | ' : ''}${brand}</title>
-    <link rel="canonical" href="${esc(new URL(pagePath, 'https://retechnotes.online').href)}">
+    <link rel="canonical" href="https://retechnotes.online/">
     <meta name="description" content="${esc(description)}">
     <meta name="theme-color" content="#faf5ea">
     <link rel="stylesheet" href="/assets/${stylesheetName}">
@@ -518,7 +518,17 @@ async function write(path, content) {
   const folder = join(output,...parts);
 
   await mkdir(folder,{recursive:true});
-  await writeFile(join(folder,'index.html'),content);
+  const canonicalUrl = new URL(
+  path,
+  'https://retechnotes.online'
+).href;
+
+content = content.replace(
+  /<link rel="canonical" href="[^"]*">/,
+  `<link rel="canonical" href="${canonicalUrl}">`
+);
+
+await writeFile(join(folder,'index.html'),content);
 }
 
 await rm(output,{recursive:true,force:true});
@@ -611,7 +621,7 @@ await write('/archive/',page(
       <span class="learning-arrow" aria-hidden="true">→</span>
     </a>
   `,
-  '/archive/',postUrl(post)
+  '/archive/'
 ));
 
 async function galleryFiles(folder) {
@@ -772,7 +782,7 @@ for (const [key,c] of Object.entries(categories)) {
           ${moduleCards()}
         </section>
       `,
-      '/archive/',postUrl(post)
+      '/archive/'
     ));
 
     continue;
@@ -792,7 +802,7 @@ for (const [key,c] of Object.entries(categories)) {
 
       ${rows(posts.filter(p=>p.category===key))}
     `,
-    '/archive/',postUrl(post)
+    '/archive/'
   ));
 }
 
@@ -822,7 +832,7 @@ for (const [key,m] of Object.entries(techModules)) {
         ${rows(modulePosts)}
       </section>
     `,
-    '/archive/',postUrl(post)
+    '/archive/'
   ));
 }
 
@@ -857,7 +867,7 @@ for (const post of posts) {
         <div class="prose">${post.html}</div>
       </article>
     `,
-    '/archive/',postUrl(post)
+    '/archive/'
   ));
 }
 
