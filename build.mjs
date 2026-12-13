@@ -611,7 +611,7 @@ await write('/archive/',page(
       <span class="learning-arrow" aria-hidden="true">→</span>
     </a>
   `,
-  '/archive/',postUrl(posts)
+  '/archive/',postUrl(post)
 ));
 
 async function galleryFiles(folder) {
@@ -772,7 +772,7 @@ for (const [key,c] of Object.entries(categories)) {
           ${moduleCards()}
         </section>
       `,
-      '/archive/',postUrl(posts)
+      '/archive/',postUrl(post)
     ));
 
     continue;
@@ -792,7 +792,7 @@ for (const [key,c] of Object.entries(categories)) {
 
       ${rows(posts.filter(p=>p.category===key))}
     `,
-    '/archive/',postUrl(posts)
+    '/archive/',postUrl(post)
   ));
 }
 
@@ -857,7 +857,7 @@ for (const post of posts) {
         <div class="prose">${post.html}</div>
       </article>
     `,
-    '/archive/',postUrl(posts)
+    '/archive/',postUrl(post)
   ));
 }
 
