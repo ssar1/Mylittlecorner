@@ -589,6 +589,7 @@ await write('/',page('',config.description,`
 `,'/'));
 
 // TECH CORNER
+
 await write('/archive/',page(
   'My tech corner',
   'DevOps, infrastructure, software, and design.',
@@ -601,6 +602,13 @@ await write('/archive/',page(
       <div>
         <h2>Tech notes</h2>
         <p>DevOps, infrastructure, software, and how it all gets built and deployed.</p>
+      </div>
+      <span class="learning-arrow" aria-hidden="true">→</span>
+    </a>
+    <a class="learning-card" href="/assets/flashcards/">
+      <div>
+        <h2>Flashcards</h2>
+        <p>Refresh your knowledge, one card at a time.</p>
       </div>
       <span class="learning-arrow" aria-hidden="true">→</span>
     </a>
@@ -890,6 +898,7 @@ await writeFile(
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitePaths.map(path=>
+
   `  <url><loc>https://retechnotes.online${path}</loc></url>`
 ).join('\n')}
 </urlset>
