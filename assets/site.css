@@ -426,3 +426,72 @@ body {
   max-width: 100%;
   height: auto;
 }
+/* Markdown alert blocks */
+
+.prose .markdown-alert {
+  margin: 24px 0;
+  padding: 18px 22px;
+  border-left: 4px solid #315145;
+  border-radius: 6px;
+  background: #eaf2e5;
+  color: var(--ink);
+}
+
+.markdown-alert .alert-title {
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 8px;
+  color: #315145;
+}
+
+.markdown-alert p {
+  margin: 8px 0;
+}
+
+.markdown-alert ul {
+  padding-left: 22px;
+  margin: 8px 0;
+}
+
+/* Note */
+
+.prose .markdown-alert-note {
+  background: #eaf2e5;
+  border-left-color: #52734d;
+}
+
+/* Tip */
+
+.prose .markdown-alert-tip {
+  background: #f0f5e9;
+  border-left-color: #71945b;
+}
+
+/* Important */
+
+.prose .markdown-alert-important {
+  background: #e0eddf;
+  border-left-color: #315145;
+}
+
+/* Warning */
+
+.prose .markdown-alert-warning {
+  background: #faf0d8;
+  border-left-color: #b58a30;
+}
+
+.markdown-alert-warning .alert-title {
+  color: #92700c;
+}
+
+/* Caution */
+
+.prose .markdown-alert-caution {
+  background: #f7e8e1;
+  border-left-color: #934b35;
+}
+
+.markdown-alert-caution .alert-title {
+  color: #934b35;
+}
