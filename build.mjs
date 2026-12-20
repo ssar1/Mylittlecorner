@@ -114,6 +114,58 @@ md.renderer.rules.fence = function (
   return defaultFence(tokens, idx, options, env, self);
 };
 
+// GitHub-style Markdown alerts
+md.core.ruler.after('inline', 'custom_alerts', (state) => {
+  const tokens = state.tokens;
+
+  const alertTypes = {
+    NOTE: 'Note',
+    TIP: 'Tip',
+    IMPORTANT: 'Important',
+    WARNING: 'Warning',
+    CAUTION: 'Caution'
+  };
+
+  for (let i = 0; i < tokens.length - 2; i++) {
+    if (tokens[i].type !== 'blockquote_open') continue;
+    if (tokens[i + 1].type !== 'paragraph_open') continue;
+
+    const inline = tokens[i + 2];
+
+    if (inline.type !== 'inline') continue;
+
+    const match = inline.content.match(
+      /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:[ \t]*\n|[ \t]*$)/i
+    );
+
+    if (!match) continue;
+
+    const type = match[1].toUpperCase();
+
+    tokens[i].attrJoin(
+      'class',
+      `markdown-alert markdown-alert-${type.toLowerCase()}`
+    );
+
+    inline.content = inline.content.slice(match[0].length);
+
+    inline.children = [];
+    md.inline.parse(
+      inline.content,
+      md,
+      state.env,
+      inline.children
+    );
+
+    const heading = new state.Token('html_block', '', 0);
+
+    heading.content =
+      `<div class="alert-title">${alertTypes[type]}</div>`;
+
+    tokens.splice(i + 1, 0, heading);
+  }
+});
+
 function markdown(source) {
   return md.render(source);
 }

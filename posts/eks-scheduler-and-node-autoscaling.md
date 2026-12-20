@@ -17,7 +17,8 @@ But have you ever wondered:
 
 Before understanding advanced Kubernetes scheduling concepts, let's understand how these components work together.
 
-## 1. The problem
+
+## The problem
 
 Imagine we have an AWS EKS cluster with three EC2 worker nodes.
 
@@ -31,7 +32,11 @@ What happens next? Does Kubernetes automatically create another EC2 instance?
 
 Not necessarily. It depends on how our EKS infrastructure is configured.
 
-## 2. Understanding the Kubernetes Scheduler
+![Kubernetes Scheduler unable to schedule a Pod due to insufficient node capacity](/assets/img/eks-insufficient-node-capacity.png)
+
+
+
+## Understanding the Kubernetes Scheduler
 
 The Kubernetes Scheduler is a component of the Kubernetes control plane.
 
@@ -55,7 +60,7 @@ However, the Kubernetes Scheduler does not create EC2 instances.
 
 If no suitable worker node is available, the Pod remains Pending.
 
-## 3. How do we solve the capacity problem?
+##  How do we solve the capacity problem?
 
 We need a mechanism that provides additional worker node capacity when existing nodes cannot accommodate our applications.
 
@@ -120,7 +125,7 @@ It uses Karpenter-based node provisioning managed by AWS.
 
 This reduces the operational overhead of installing and maintaining a separate node autoscaler.
 
-## 4. Comparing the different approaches
+## Comparing the different approaches
 
 | Feature | Managed Node Groups Only | Cluster Autoscaler | Karpenter |
 |---|---|---|---|
@@ -133,7 +138,7 @@ This reduces the operational overhead of installing and maintaining a separate n
 
 Regardless of which infrastructure management approach we choose, the Kubernetes Scheduler remains responsible for assigning Pods to eligible nodes.
 
-## 5. How does the Kubernetes manifest fit into this?
+##  How does the Kubernetes manifest fit into this?
 
 Consider the following Deployment manifest:
 
@@ -176,7 +181,11 @@ If the existing nodes cannot accommodate these Pods, they may remain Pending.
 
 Depending on our EKS configuration, Cluster Autoscaler, Karpenter, EKS Auto Mode, or manual intervention can provide additional worker node capacity.
 
-## 6. Pod scaling vs node scaling
+# How different solutions provide capacity
+![Kubernetes Scheduler unable to schedule a Pod due to insufficient node capacity](/assets/img/solutions-provide-capacity.png)
+
+
+##  Pod scaling vs node scaling
 
 Another common source of confusion is the difference between scaling Pods and scaling worker nodes.
 
@@ -195,61 +204,43 @@ For example, when application traffic increases:
 
 These components work together, but each has a different responsibility.
 
-## 7. Useful troubleshooting commands
+```mermaid
+flowchart TD
+    A["Application Deployment"]
+    A --> B["Kubernetes Scheduler"]
+    B --> C{"Suitable worker node available?"}
 
-Check existing worker nodes:
+    C -->|Yes| D["Assign Pod to Node"]
+    C -->|No| E["Pod Pending"]
 
-```bash
-kubectl get nodes
+    E --> F["Manual Scaling"]
+    E --> G["Cluster Autoscaler"]
+    E --> H["Karpenter"]
+    E --> M["EKS Auto Mode"]
+
+    F --> I["AWS Auto Scaling Group"]
+    G --> I
+    H --> J["Dynamic EC2 Provisioning"]
+    M --> N["AWS-managed Provisioning"]
+
+    I --> K["New Worker Node"]
+    J --> K
+    N --> K
+
+    K --> B
+    D --> L["Kubelet Starts Containers"]
+    L --> P["Pod Running"]
+
+    style B fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    style E fill:#fef3c7,stroke:#d97706,color:#92400e
+    style K fill:#ffedd5,stroke:#ea580c,color:#9a3412
+    style P fill:#dcfce7,stroke:#16a34a,color:#14532d
 ```
 
-Check which nodes are running our Pods:
-
-```bash
-kubectl get pods -A -o wide
-```
-
-Find Pending Pods:
-
-```bash
-kubectl get pods -A --field-selector=status.phase=Pending
-```
-
-Investigate why a Pod cannot be scheduled:
-
-```bash
-kubectl describe pod <pod-name> -n <namespace>
-```
-
-Check for scheduling-related events:
-
-```bash
-kubectl get events -A \
-  --field-selector reason=FailedScheduling
-```
-
-Inspect node capacity and allocated resources:
-
-```bash
-kubectl describe node <node-name>
-```
-
-Check whether Cluster Autoscaler or Karpenter is running as a Deployment:
-
-```bash
-kubectl get deployments -A | grep -E 'cluster-autoscaler|karpenter'
-```
-
-This last command is a useful starting point, but does not detect every possible deployment model, including AWS-managed EKS Auto Mode.
-
-## Final thoughts
-
-The Kubernetes Scheduler decides where a Pod should run.
-
-Cluster Autoscaler and Karpenter help provide the infrastructure needed to run those Pods.
-
-The Kubernetes manifest defines the application's requirements and scheduling constraints.
-
-Understanding these responsibilities is important before learning more advanced scheduling concepts.
-
-In the next article, we will explore how to use Node Selector to control which worker nodes are allowed to run our applications.
+> [!NOTE]
+> - The Kubernetes Scheduler decides where a Pod should run.
+> - Cluster Autoscaler and Karpenter help provide additional worker node capacity.
+> - The Kubernetes manifest defines the application's requirements and scheduling constraints.
+> - The Kubernetes Scheduler does not create EC2 instances.
+>
+> Understanding these responsibilities is important before learning advanced Kubernetes scheduling concepts.
