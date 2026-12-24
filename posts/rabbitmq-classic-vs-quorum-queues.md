@@ -6,7 +6,6 @@ module: rabbitmq
 summary: Understanding classic queues, classic mirrored queues, quorum queues, and what changed in RabbitMQ 4.x.
 ---
 
-# RabbitMQ Classic vs Mirrored vs Quorum Queues
 
 While exploring RabbitMQ 4.3.2, I noticed that I could create a **Classic Queue** or a **Quorum Queue**, but there was no option for a Classic Mirrored Queue.
 
@@ -104,7 +103,48 @@ Quorum queues are generally recommended when replicated, highly available work q
 - Supported in RabbitMQ 4.3
 - Uses Raft consensus for replication
 - Requires a majority of configured members for availability
-- Does not support classic per-message priority queues
+- Supports message priorities starting in 4.0; strict 32-level priorities arrived in 4.3. Behavior differs from classic queues.
+
+## Priority support depends on the broker version
+
+The queue type alone is not enough to know whether an application can use message priority.
+
+| Version | Classic queues | Quorum queues |
+| --- | --- | --- |
+| 3.7 | Optional message priority | Not available |
+| 3.8–3.13 | Optional message priority | No message priority |
+| 4.0–4.2 | Optional message priority | Two internal priority groups; high is favored at a 2:1 ratio |
+| 4.3 | Optional message priority | 32 strict priority levels (0–31), with prefetch and returned-message caveats |
+
+Classic queues require the `x-max-priority` queue argument to enable message priority. In 4.3 quorum queues have priorities enabled automatically, and a message without a priority uses 4 rather than the classic default of 0. Already delivered messages are not pulled back from a consumer just because a higher priority message arrives.
+
+A migration from an older classic queue should therefore test actual dispatch behavior on the target version instead of assuming that the same code produces the same ordering.
+
+## How to reason about replica failures
+
+Assume a healthy quorum queue with three members on three different nodes and a functioning majority network.
+
+| Available members | Majority? | Expected queue availability |
+| --- | --- | --- |
+| 3 of 3 | Yes | Available |
+| 2 of 3 | Yes | Can continue after any needed leader election |
+| 1 of 3 | No | Unavailable until majority is restored |
+
+A three-node cluster alone does not prove that every queue has three replicas. Inspect membership for each important quorum queue and account for the health and placement of those members.
+
+## Before converting a classic queue
+
+RabbitMQ does not change an existing queue's type in place. Redeclaring a classic queue as quorum under the same name is not a migration plan and may fail with an inequivalent-argument error.
+
+For a controlled test:
+
+1. Inventory the source queue type, durability, arguments, policies and dependencies.
+2. Check the target RabbitMQ version for support for TTL, priorities, dead lettering and other features your application relies on.
+3. Create a separate durable quorum test queue and exercise publishing, confirms, consumption, acknowledgements and retries.
+4. Validate on an appropriately sized multi-node environment before drawing conclusions about failure tolerance.
+5. Plan how to handle existing messages and switch producers and consumers without losing or duplicating business operations. Keep a rollback plan.
+
+A single-node local experiment is useful for learning declaration behavior, but it cannot validate high availability.
 
 ## What Changed in RabbitMQ 4.0?
 
@@ -157,6 +197,7 @@ RabbitMQ 4.x continues to support classic queues, but classic mirroring has been
 
 ## References
 
+- [RabbitMQ 4.3 highlights and priority behavior](https://www.rabbitmq.com/blog/2026/04/23/rabbitmq-4.3-release)
 - [RabbitMQ Classic Queues](https://www.rabbitmq.com/docs/classic-queues)
 - [RabbitMQ Quorum Queues](https://www.rabbitmq.com/docs/quorum-queues)
 - [Classic Queue Mirroring in v3.13](https://www.rabbitmq.com/docs/3.13/ha)
