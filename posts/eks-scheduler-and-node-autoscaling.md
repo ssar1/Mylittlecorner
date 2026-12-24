@@ -3,10 +3,8 @@ title:AWS EKS: Who Schedules Pods and Who Creates Nodes?
 date: 2026-12-19
 category: tech
 module: eks-kubernetes
-summary: Choose a node, enter your pod requests, and see how many pods fit—with the maths explained.
+summary: Understand how the Kubernetes scheduler places Pods, why Pods stay Pending, and how managed node groups, Cluster Autoscaler, Karpenter and EKS Auto Mode provide capacity.
 ---
-# AWS EKS: Who Schedules Pods and Who Creates Nodes?
-
 When we deploy an application to Kubernetes, we usually define the number of replicas, CPU and memory requirements, and other configurations in a Kubernetes manifest.
 
 But have you ever wondered:
@@ -181,7 +179,7 @@ If the existing nodes cannot accommodate these Pods, they may remain Pending.
 
 Depending on our EKS configuration, Cluster Autoscaler, Karpenter, EKS Auto Mode, or manual intervention can provide additional worker node capacity.
 
-# How different solutions provide capacity
+## How different solutions provide capacity
 ![Kubernetes Scheduler unable to schedule a Pod due to insufficient node capacity](/assets/img/solutions-provide-capacity.png)
 
 
@@ -244,3 +242,7 @@ flowchart TD
 > - The Kubernetes Scheduler does not create EC2 instances.
 >
 > Understanding these responsibilities is important before learning advanced Kubernetes scheduling concepts.
+
+## Try it yourself
+
+Use the [interactive node capacity planner](/posts/nodewise-kubernetes-capacity-planner/) to explore how CPU requests, memory requests and pod limits affect the number of pods that can fit. A capacity estimate is only one part of the scheduling decision.

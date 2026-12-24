@@ -14,7 +14,7 @@ const stylesheetName = `site.${styleVersion}.css`;
 const config = JSON.parse(await readFile(join(root,'site.json'),'utf8'));
 
 const categories = {
-  tech: {title:'Tech notes', description:'DevOps, infrastructure, software, and deployments.'},
+  tech: {title:'Tech notes: AWS, Kubernetes & DevOps', description:'Practical guides to cloud infrastructure, Kubernetes scheduling, RabbitMQ, AWS networking, and troubleshooting.'},
   frontend: {title:'Frontend', description:'Building and improving the parts of a website people use.'},
   aws: {title:'AWS', description:'Cloud services, infrastructure, and how they fit together.'},
   design: {title:'Design', description:'How I plan layouts, interfaces, and software architecture.'},
@@ -274,14 +274,22 @@ for (
   const file of (await readOptionalDirectory(join(root,'posts')))
     .filter(file=>file.endsWith('.md'))
 ) {
-  posts.push(
-    parsePost(file,await readFile(join(root,'posts',file),'utf8'))
-  );
+  const post = parsePost(file,await readFile(join(root,'posts',file),'utf8'));
+  // Keep sample Markdown in the repository, but do not publish draft examples.
+  if (post.sample !== 'true') posts.push(post);
 }
 
 posts.sort((a,b)=>
   b.date.localeCompare(a.date)||a.slug.localeCompare(b.slug)
 );
+
+const activeModules = Object.keys(techModules).filter(key =>
+  posts.some(post => techTopics.includes(post.category) && moduleFor(post) === key)
+);
+const activeCategories = Object.keys(categories).filter(key =>
+  key === 'tech' || posts.some(post => post.category === key)
+);
+const recentTech = posts.filter(post => techTopics.includes(post.category));
 
 const prettyDate = date =>
   new Intl.DateTimeFormat('en-US',{
@@ -294,7 +302,7 @@ const prettyDate = date =>
 const postUrl = post=>'/posts/'+post.slug+'/';
 const brand = esc(config.title);
 
-function page(title, description, content, active) {
+function page(title, description, content, active, {indexable = true} = {}) {
   const nav = [
     ['/','Home'],
     ['/archive/','My tech corner'],
@@ -309,6 +317,7 @@ function page(title, description, content, active) {
     <title>${title ? esc(title)+' | ' : ''}${brand}</title>
     <link rel="canonical" href="https://retechnotes.online/">
     <meta name="description" content="${esc(description)}">
+    ${indexable ? '' : '<meta name="robots" content="noindex,follow">'}
     <!-- Open Graph -->
     <meta property="og:title" content="${title ? esc(title) + ' | ' : ''}ReTechNotes">
     <meta property="og:description" content="${esc(description)}">
@@ -338,8 +347,8 @@ function page(title, description, content, active) {
     <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
     <link rel="stylesheet"
   href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github-dark.min.css">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1479714320872261"
-     crossorigin="anonymous"></script>
+    ${indexable ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1479714320872261"
+     crossorigin="anonymous"></script>` : ''}
   </head>
   <body${active==='/'?' class="home"':''}>
     <a class="skip" href="#main">Skip to content</a>
@@ -573,7 +582,8 @@ function techSearch(moduleKey = '') {
 const techAlt = 'A laptop and a hand-drawn diagram on a warm wood desk';
 
 function moduleCards() {
-  return '<div class="module-grid">'+Object.entries(techModules).map(([key,m])=>{
+  return '<div class="module-grid">'+activeModules.map(key=>{
+    const m = techModules[key];
     const count = posts.filter(p=>
       techTopics.includes(p.category)&&moduleFor(p)===key
     ).length;
@@ -636,10 +646,10 @@ await writeFile(
 );
 
 // HOME PAGE
-await write('/',page('',config.description,`
+await write('/',page('ReTechNotes — AWS, Kubernetes and DevOps',config.description,`
   <section class="corner-intro">
     <div>
-      <h1>Hi, I’m glad you’re here!</h1>
+      <h1>Technology notes and creative projects</h1>
       <p>${esc(config.description)}</p>
 
       <div class="boost">
@@ -677,6 +687,12 @@ await write('/',page('',config.description,`
     </div>
     <span class="learning-arrow" aria-hidden="true">→</span>
   </a>
+
+  <section class="article-list" aria-label="Latest technology notes">
+    <h2>Latest technology notes</h2>
+    ${rows(recentTech.slice(0,3))}
+    <p><a href="/topics/tech/">Browse all technology notes →</a></p>
+  </section>
 
   <script src="/assets/home.js" defer></script>
 `,'/'));
@@ -882,7 +898,10 @@ for (const [key,c] of Object.entries(categories)) {
         ${techSearch()}
 
         <section id="tech-browse" aria-label="Tech modules">
+          <h2>Browse by topic</h2>
           ${moduleCards()}
+          <h2>All technology articles</h2>
+          ${rows(recentTech)}
         </section>
       `,
       '/archive/'
@@ -905,7 +924,8 @@ for (const [key,c] of Object.entries(categories)) {
 
       ${rows(posts.filter(p=>p.category===key))}
     `,
-    '/archive/'
+    '/archive/',
+    {indexable: activeCategories.includes(key)}
   ));
 }
 
@@ -935,13 +955,18 @@ for (const [key,m] of Object.entries(techModules)) {
         ${rows(modulePosts)}
       </section>
     `,
-    '/archive/'
+    '/archive/',
+    {indexable: activeModules.includes(key)}
   ));
 }
 
 // ARTICLE PAGES
 for (const post of posts) {
   const isTech = techTopics.includes(post.category);
+  const related = isTech ? posts.filter(item =>
+    item.slug !== post.slug && techTopics.includes(item.category) &&
+    moduleFor(item) === moduleFor(post)
+  ).slice(0,3) : [];
   const articleSchema = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
@@ -985,6 +1010,10 @@ for (const post of posts) {
         <h1>${esc(post.title)}</h1>
         <p class="dek">${esc(post.summary)}</p>
         <div class="prose">${post.html}</div>
+        ${related.length ? `<section aria-label="Related articles">
+          <h2>Continue learning</h2>
+          ${rows(related)}
+        </section>` : ''}
         <script type="application/ld+json">
         ${JSON.stringify(articleSchema).replace(/</g, '\\u003c')} 
         </script>
@@ -1020,8 +1049,8 @@ const sitePaths = [
   '/hobbies/',
   '/hobbies/photography/',
   '/hobbies/crafts/',
-  ...Object.keys(categories).map(key=>'/topics/'+key+'/'),
-  ...Object.keys(techModules).map(moduleUrl),
+  ...activeCategories.map(key=>'/topics/'+key+'/'),
+  ...activeModules.map(moduleUrl),
   ...posts.map(postUrl)
 ];
 
