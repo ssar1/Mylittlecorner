@@ -6,7 +6,6 @@ module: rabbitmq
 summary: Exploring RabbitMQ administration, users, virtual hosts, policies, limits, clusters, and federation.
 ---
 
-# Understanding RabbitMQ Admin and Management
 
 Learning about the different options available under the Admin tab.
 
@@ -87,6 +86,32 @@ Policies can configure supported settings such as message TTL, dead-letter excha
 If several regular policies match the same resource, RabbitMQ uses the matching policy with the highest priority.
 
 Operator policies are a separate mechanism administrators can use to enforce resource guardrails.
+
+### Worked example: why a federation link can disappear
+
+Suppose an operator has two regular policies that both match the same queue in a lab virtual host:
+
+| Policy | Pattern | Priority | Definition |
+| --- | --- | --- | --- |
+| link-to-upstream | ^email_ | 1 | federation-upstream-set: notifications |
+| keep-queues-small | ^email_ | 2 | max-length: 10000 |
+
+Both match a queue named `email_notifications`. The higher priority regular policy is selected, so the federation definition from the lower priority regular policy is not automatically merged into it.
+
+If federation unexpectedly stops, check the queue's effective policy before assuming that the network or credentials are broken.
+
+From a broker administration environment with appropriate permissions, the following read-only commands can help inspect this example:
+
+```sh
+rabbitmqctl list_policies -p LAB_VHOST
+rabbitmqctl list_queues -p LAB_VHOST name policy messages_ready messages_unacknowledged consumers
+```
+
+On a managed broker without shell access, inspect the queue and policy details using the Management UI or management API instead.
+
+Use distinct patterns where possible, or combine compatible settings in one deliberately designed regular policy. Review operator policies separately: they can impose limits independent of the chosen regular policy. Do not remove or change a production policy until the effect on matched resources is understood.
+
+This example is illustrative; the names and settings are not from a production broker.
 
 ##  Limits
 
@@ -197,6 +222,15 @@ This section can show information such as:
 A federation upstream may be configured without any active link.
 
 To investigate federation problems, check both the federation policy and the federation status.
+
+| Symptom | Evidence to collect |
+| --- | --- |
+| Upstream exists but there is no link | Effective policy, resource type, matching pattern and referenced upstream set |
+| Link cannot connect | Broker DNS, TCP or TLS connectivity, upstream vhost and user permissions |
+| Link is running but messages are not arriving | Source routing and bindings, demand on the downstream queue where applicable, publish and delivery rates |
+| Messages are delivered more than once | Acknowledgement and redelivery behavior; verify that consumers handle duplicate events safely |
+
+A healthy link state is a transport signal, not a guarantee that the application completed processing.
 
 
 ## What I Learned
