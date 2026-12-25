@@ -51,20 +51,13 @@ Use `category: tech` for new technology posts and select a module below. The gen
 
 | Module key | Display name |
 | --- | --- |
-| eks-kubernetes | EKS / Kubernetes |
+| eks-kubernetes | Kubernetes |
 | rabbitmq | RabbitMQ |
-| dns | DNS & Domains |
-| aws | AWS Cloud |
-| networking | Networking & Load Balancers |
-| cloudflare | Cloudflare |
-| terraform | Terraform |
-| docker | Docker & Containers |
-| cicd | CI/CD & GitHub |
-| monitoring | Monitoring & Observability |
-| security | Security & TLS |
-| linux | Linux & Troubleshooting |
+| dns | DNS |
+| aws | AWS |
+| infra | Infrastructure |
 
-Module page: `/topics/tech/<module>/`. Article page: `/posts/<filename-without-md>/`.
+Module page: `/topics/tech/<module>/`. Article page: `/posts/<filename-without-md>/`. Only modules containing non-sample posts appear in the tech module grid. The legacy `networking` key maps to `aws`; `cicd`, `cloudflare`, `terraform`, `docker`, `monitoring`, `security` and `linux` map to `infra`. Use `infra` for new Cloudflare and infrastructure posts. The generated Cloudflare `_redirects` file preserves old module URLs.
 
 Hobby categories accepted by the parser are `crochet`, `diy`, and `discoveries`; omit `module` for these. The main hobby navigation currently emphasizes photo galleries rather than article lists. Gallery images belong in `assets/photography/` or `assets/hobbies/`.
 

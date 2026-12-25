@@ -27,20 +27,25 @@ const techTopics = ['tech', 'frontend', 'aws', 'design'];
 const hobbyTopics = ['crochet', 'diy', 'discoveries'];
 
 const techModules = {
-  'eks-kubernetes': {title:'EKS / Kubernetes', icon:'☸', description:'Pods, Deployments, Services, clusters, and troubleshooting.'},
+  'eks-kubernetes': {title:'Kubernetes', icon:'☸', description:'Pods, Deployments, Services, clusters, and troubleshooting.'},
   'rabbitmq': {title:'RabbitMQ', icon:'✉', description:'Exchanges, queues, federation, and quorum queues.'},
-  'dns': {title:'DNS & Domains', icon:'◎', description:'DNS records, domain setup, and email authentication.'},
-  'aws': {title:'AWS Cloud', icon:'☁', description:'AWS services, architecture, IAM, and cloud infrastructure.'},
-  'networking': {title:'Networking & Load Balancers', icon:'⇄', description:'VPCs, subnets, routing, ALB, NLB, and HAProxy.'},
-  'cloudflare': {title:'Cloudflare', icon:'◈', description:'Workers, Pages, DNS, security rules, and Zero Trust.'},
-  'terraform': {title:'Terraform', icon:'◆', description:'Infrastructure as code, modules, state, and workflows.'},
-  'docker': {title:'Docker & Containers', icon:'▣', description:'Dockerfiles, images, Compose, and container troubleshooting.'},
-  'cicd': {title:'CI/CD & GitHub', icon:'⑂', description:'Git, GitHub, pipelines, deployments, and automation.'},
-  'monitoring': {title:'Monitoring & Observability', icon:'◉', description:'Datadog, metrics, dashboards, logs, and alerts.'},
-  'security': {title:'Security & TLS', icon:'♢', description:'Certificates, SSL/TLS, access controls, and vulnerabilities.'},
-  'linux': {title:'Linux & Troubleshooting', icon:'⌘', description:'Commands, debugging, server operations, and incident notes.'}
+  'dns': {title:'DNS', icon:'◎', description:'DNS records, domain setup, and email authentication.'},
+  'aws': {title:'AWS', icon:'☁', description:'EC2, IAM, VPCs, subnets, routing, ALB, NLB, and cloud infrastructure.'},
+  'infra': {title:'Infrastructure', icon:'⑂', description:'Cloudflare, Zero Trust, Terraform, GitHub Actions, CI/CD, Linux, TLS, security, monitoring, and automation.'},
 };
 
+// Accept existing article metadata while presenting a consolidated module list.
+const moduleAliases = {
+  networking: 'aws',
+  terraform: 'infra',
+  docker: 'infra',
+  monitoring: 'infra',
+  security: 'infra',
+  linux: 'infra',
+  cicd: 'infra',
+  cloudflare: 'infra'
+};
+const canonicalModule = key => Object.hasOwn(moduleAliases, key) ? moduleAliases[key] : key;
 const moduleFor = post => post.module;
 const moduleUrl = key => '/topics/tech/' + key + '/';
 
@@ -211,29 +216,33 @@ function parsePost(file, source) {
     else if (/rabbitmq|\brmq\b|quorum|federation/.test(hint))
       meta.module = 'rabbitmq';
     else if (/cloudflare|workers|pages/.test(hint))
-      meta.module = 'cloudflare';
+      meta.module = 'infra';
     else if (/\bdns\b|domain|cname|\bmx\b/.test(hint))
       meta.module = 'dns';
     else if (/terraform|\btf\b/.test(hint))
-      meta.module = 'terraform';
+      meta.module = 'infra';
     else if (/docker|container/.test(hint))
-      meta.module = 'docker';
+      meta.module = 'infra';
     else if (/github|gitlab|pipeline|ci.cd/.test(hint))
-      meta.module = 'cicd';
+      meta.module = 'infra';
     else if (/datadog|monitor|observab|metric/.test(hint))
-      meta.module = 'monitoring';
+      meta.module = 'infra';
     else if (/tls|ssl|certificate|security/.test(hint))
-      meta.module = 'security';
+      meta.module = 'infra';
     else if (/load.balanc|\balb\b|\bnlb\b|vpc|network|haproxy/.test(hint))
-      meta.module = 'networking';
+      meta.module = 'aws';
     else if (/\baws\b|\bec2\b|\bs3\b|\biam\b/.test(hint) || meta.category === 'aws')
       meta.module = 'aws';
     else
-      meta.module = 'linux';
+      meta.module = 'infra';
 
     console.warn(
       `[tech modules] ${file}: no module provided; assigned ${meta.module}`
     );
+  }
+
+  if (techTopics.includes(meta.category) && meta.module) {
+    meta.module = canonicalModule(meta.module);
   }
 
   if (
@@ -626,6 +635,14 @@ await writeFile(join(folder,'index.html'),content);
 
 await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
+
+// Cloudflare Pages / Workers Static Assets: keep old module links working.
+const redirects = Object.entries(moduleAliases).flatMap(([oldKey, newKey]) => {
+  const oldPath = moduleUrl(oldKey);
+  const newPath = moduleUrl(newKey);
+  return [oldPath + ' ' + newPath + ' 301', oldPath.slice(0,-1) + ' ' + newPath + ' 301'];
+});
+await writeFile(join(output,'_redirects'), redirects.join('\n')+'\n');
 
 await cp(join(root,'sitemap.xml'),join(output,'sitemap.xml'));
 await cp(join(root,'ads.txt'),join(output,'ads.txt'));

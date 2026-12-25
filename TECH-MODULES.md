@@ -1,19 +1,12 @@
 # Tech Notes modules
 
-The `/topics/tech/` page displays these dedicated modules (no catch-all Other Tech):
+The `/topics/tech/` page displays populated modules (no catch-all Other Tech). Empty modules are hidden until they have a published article:
 
-- **EKS / Kubernetes** — `/topics/tech/eks-kubernetes/` (`module: eks-kubernetes`)
+- **Kubernetes** — `/topics/tech/eks-kubernetes/` (`module: eks-kubernetes`)
 - **RabbitMQ** — `/topics/tech/rabbitmq/` (`module: rabbitmq`)
-- **DNS & Domains** — `/topics/tech/dns/` (`module: dns`)
-- **AWS Cloud** — `/topics/tech/aws/` (`module: aws`)
-- **Networking & Load Balancers** — `/topics/tech/networking/` (`module: networking`)
-- **Cloudflare** — `/topics/tech/cloudflare/` (`module: cloudflare`)
-- **Terraform** — `/topics/tech/terraform/` (`module: terraform`)
-- **Docker & Containers** — `/topics/tech/docker/` (`module: docker`)
-- **CI/CD & GitHub** — `/topics/tech/cicd/` (`module: cicd`)
-- **Monitoring & Observability** — `/topics/tech/monitoring/` (`module: monitoring`)
-- **Security & TLS** — `/topics/tech/security/` (`module: security`)
-- **Linux & Troubleshooting** — `/topics/tech/linux/` (`module: linux`)
+- **DNS** — `/topics/tech/dns/` (`module: dns`)
+- **AWS** — `/topics/tech/aws/` (`module: aws`)
+- **Infrastructure** — `/topics/tech/infra/` (`module: infra`)
 
 ## Add an article
 
@@ -33,6 +26,6 @@ summary: A simple introduction to message brokers.
 RabbitMQ helps applications communicate using messages.
 ```
 
-Existing Kubernetes articles remain in EKS / Kubernetes. The sample troubleshooting article is in Linux & Troubleshooting. Empty modules are shown and ready for posts.
+Existing `module: networking` metadata maps to `aws`. The keys `cicd`, `cloudflare`, `terraform`, `docker`, `monitoring`, `security` and `linux` map to `infra`. Use `infra` for new infrastructure articles, including Cloudflare Zero Trust, Linux troubleshooting, security and TLS. Old module URLs redirect to the consolidated module on Cloudflare. Article URLs do not change.
 
 Run `node build.mjs`. In Cloudflare Pages use build command `node build.mjs` and output directory `dist`.
