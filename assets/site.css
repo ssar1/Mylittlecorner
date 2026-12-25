@@ -495,3 +495,74 @@ body {
 .markdown-alert-caution .alert-title {
   color: #934b35;
 }
+
+/* Homepage: compact introduction and direct access to learning resources. */
+.home .corner-intro {
+  grid-template-columns: 1.15fr 1fr;
+  gap: clamp(24px, 5vw, 64px);
+  margin: clamp(24px, 4vw, 48px) 0 32px;
+}
+.home .corner-intro h1 {
+  font-size: clamp(34px, 4vw, 54px);
+  line-height: 1.08;
+  margin: 0 0 16px;
+}
+.home .corner-intro p {
+  font-size: clamp(18px, 1.8vw, 23px);
+  max-width: 46ch;
+}
+.home .corner-photo { aspect-ratio: 1.65; }
+.home-tech {
+  padding: clamp(18px, 3vw, 28px);
+  margin: 0 0 36px;
+  background: #e5ead7;
+  border: 1px solid #d1d8c8;
+  border-radius: 22px;
+}
+.home-section-head {
+  display:flex; align-items:baseline; justify-content:space-between;
+  gap: 8px 16px; flex-wrap:wrap; margin-bottom:16px;
+}
+.home-section-head h2 { margin:0; }
+.home-section-head a { font-size:14px; font-weight:650; }
+.home-topic-links {
+  display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;
+}
+.home-topic-links a {
+  display:flex; align-items:center; gap:7px;
+  padding:10px 15px; border:1px solid #cbd4bd;
+  border-radius:12px; background:#fffaf0;
+  font-weight:650; text-decoration:none;
+}
+.home-topic-links a:hover { background:#d8e4cb; text-decoration:underline; }
+.home-search label { display:block; font-weight:650; margin:0 0 6px; }
+.home-search-control { display:flex; gap:8px; }
+.home-search-control input {
+  flex:1; min-width:0; padding:10px 13px; border:1px solid #b9c5ad;
+  border-radius:10px; background:#fffaf0; color:#203b2a; font:inherit;
+}
+.home-search-control button {
+  padding:10px 16px; border:1px solid #315145; border-radius:10px;
+  background:#315145; color:#fffaf0; font:inherit; font-weight:650;
+  cursor:pointer;
+}
+.home-search-control button:hover { background:#203b2a; }
+.home-more {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px; margin:34px 0 48px;
+}
+.home-more .learning-card { margin:0; padding:22px; border-radius:18px; }
+.home-more .learning-card h2 { font-size:clamp(22px,2.5vw,30px); }
+.home-more .learning-card p { font-size:18px; }
+.home-more .learning-card:last-child { background:#f0e6d7; }
+.home-more .learning-card:last-child:hover { background:#eaddc8; }
+.home-tech a:focus-visible, .home-search input:focus-visible,
+.home-search button:focus-visible, .home-more a:focus-visible {
+  outline: 3px solid #315145; outline-offset: 3px;
+}
+@media (max-width:680px) {
+  .home .corner-intro { grid-template-columns:1fr; gap:20px; }
+  .home .corner-photo { aspect-ratio:1.75; }
+  .home-more { grid-template-columns:1fr; }
+  .home-topic-links a { padding:9px 12px; }
+}
