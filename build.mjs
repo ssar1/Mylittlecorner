@@ -647,6 +647,7 @@ await writeFile(join(output,'_redirects'), redirects.join('\n')+'\n');
 await cp(join(root,'sitemap.xml'),join(output,'sitemap.xml'));
 await cp(join(root,'ads.txt'),join(output,'ads.txt'));
 await cp(join(root,'robots.txt'),join(output,'robots.txt'));
+await cp(join(root,'favicon.ico'),join(output,'favicon.ico'));
 
 await cp(
   join(root,'googleb0552bc1797860b0.html'),
@@ -666,7 +667,7 @@ await writeFile(
 await write('/',page('ReTechNotes — AWS, Kubernetes and DevOps',config.description,`
   <section class="corner-intro">
     <div>
-      <h1>Technology notes and creative projects</h1>
+      <h1>Technology, Learning &amp; Creative Projects</h1>
       <p>${esc(config.description)}</p>
 
       <div class="boost">
@@ -697,18 +698,48 @@ await write('/',page('ReTechNotes — AWS, Kubernetes and DevOps',config.descrip
          fetchpriority="high">
   </section>
 
-  <a class="learning-card" href="/archive/">
-    <div>
-      <h2><span aria-hidden="true">💻</span> My tech corner</h2>
-      <p>DevOps, infrastructure, software, and how it all gets built and deployed.</p>
+  <section class="home-tech" aria-labelledby="home-tech-title">
+    <div class="home-section-head">
+      <h2 id="home-tech-title">My tech corner</h2>
+      <a href="/topics/tech/">Browse all notes →</a>
     </div>
-    <span class="learning-arrow" aria-hidden="true">→</span>
-  </a>
+
+    <nav class="home-topic-links" aria-label="Technology topics">
+      ${activeModules.map(key => `
+        <a href="${moduleUrl(key)}">
+          <span aria-hidden="true">${techModules[key].icon}</span>
+          ${esc(techModules[key].title)}
+        </a>
+      `).join('')}
+    </nav>
+
+    <form class="home-search" action="/topics/tech/" method="get" role="search">
+      <label for="home-search-input">Search tech notes</label>
+      <div class="home-search-control">
+        <input id="home-search-input" name="q" type="search"
+               placeholder="Search articles..." required>
+        <button type="submit">Search</button>
+      </div>
+    </form>
+  </section>
 
   <section class="article-list" aria-label="Latest technology notes">
     <h2>Latest technology notes</h2>
-    ${rows(recentTech.slice(0,3))}
+    ${rows(recentTech.filter(post => post.sample !== 'true').slice(0,6))}
     <p><a href="/topics/tech/">Browse all technology notes →</a></p>
+  </section>
+
+  <section class="home-more" aria-label="More from My little corner">
+    <a class="learning-card" href="/assets/flashcards/">
+      <div><h2>Practice with flashcards</h2>
+      <p>Refresh your technology knowledge, one card at a time.</p></div>
+      <span class="learning-arrow" aria-hidden="true">→</span>
+    </a>
+    <a class="learning-card" href="/hobbies/">
+      <div><h2>My hobby corner</h2>
+      <p>Photography, crochet and creative projects.</p></div>
+      <span class="learning-arrow" aria-hidden="true">→</span>
+    </a>
   </section>
 
   <script src="/assets/home.js" defer></script>
