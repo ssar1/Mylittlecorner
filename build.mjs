@@ -322,6 +322,13 @@ function page(title, description, content, active, {indexable = true} = {}) {
   return `<!doctype html><html lang="en">
   <head>
     <meta charset="utf-8">
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-PRJRR5F4');</script>
+    <!-- End Google Tag Manager -->
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${title ? esc(title)+' | ' : ''}${brand}</title>
     <link rel="canonical" href="https://retechnotes.online/">
@@ -360,6 +367,10 @@ function page(title, description, content, active, {indexable = true} = {}) {
      crossorigin="anonymous"></script>` : ''}
   </head>
   <body${active==='/'?' class="home"':''}>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PRJRR5F4"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
     <a class="skip" href="#main">Skip to content</a>
     <header class="shell site-header">
       <a class="brand" href="/">${brand}</a>

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: December 12, 2026**
+**Last updated: December 25, 2026**
 
 Welcome to ReTechNotes (retechnotes.online), a personal blog sharing educational technology content, creative projects, and everyday discoveries.
 
@@ -16,7 +16,9 @@ You can manage personalized advertising at https://myadcenter.google.com/.
 
 ## Third-Party Services
 
-This website uses Cloudflare for hosting, performance, and security, and Google AdSense for advertising.
+This website uses Cloudflare for hosting, performance, and security, and Google AdSense for advertising, and Google Tag Manager for managing website tags.
+
+Depending on the tags enabled and your applicable consent preferences, Google Tag Manager may load services that process visitor or interaction information. See [Google’s Privacy Policy](https://policies.google.com/privacy) for more information.
 
 These services process information according to their respective privacy policies.
 
