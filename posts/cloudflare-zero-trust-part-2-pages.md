@@ -1,12 +1,12 @@
 ---
-title: Cloudflare Zero Trust Part 2 — Protecting a Cloudflare Pages Application with Access
+title: Cloudflare Zero Trust Part 2 : Protecting a Cloudflare Pages Application with Access
 date: 2026-12-24
 category: tech
 module: infra
 summary: Deploy a real Cloudflare Pages demo under a custom domain and learn how Cloudflare Access policies, email authentication, and alternate URL protection can secure it.
 ---
 
-In [Part 1 — Cloudflare Zero Trust fundamentals](/posts/cloudflare-zero-trust-fundamentals/), we looked at how Zero Trust changes the way we think about application security. We also covered the difference between Cloudflare Access, Tunnel, Gateway and WARP.
+In [Part 1 : Cloudflare Zero Trust fundamentals](/posts/cloudflare-zero-trust-fundamentals/), we looked at how Zero Trust changes the way we think about application security. We also covered the difference between Cloudflare Access, Tunnel, Gateway and WARP.
 
 Now let's move from theory to implementation.
 
@@ -59,7 +59,7 @@ flowchart TD
 
 No Kubernetes cluster, AWS account or Cloudflare Tunnel is needed for this Pages example.
 
-## Step 1 — Create a sample application
+## Step 1 : Create a sample application
 
 Rather than starting with an existing production application, let's create a minimal HTML page.
 
@@ -96,7 +96,7 @@ zero-trust-lab/
 └── index.html
 ```
 
-## Step 2 — Deploy the application to Cloudflare Pages
+## Step 2 : Deploy the application to Cloudflare Pages
 
 Cloudflare Pages supports Direct Upload for deploying static website assets. For this lab we do not need to connect a GitHub repository or configure a CI/CD pipeline.
 
@@ -117,7 +117,7 @@ Open the default Pages URL and confirm the HTML page is displayed.
 
 ![Sample application on the default Pages URL](/assets/img/02-pages-default-url.png)
 
-## Step 3 — Configure a custom domain
+## Step 3 : Configure a custom domain
 
 Next, we want our application to use the subdomain `lab.retechnotes.online`.
 
@@ -141,7 +141,7 @@ The expected DNS record looks like this:
 
 The target should match your project. Cloudflare's proxy and CNAME flattening can affect what public DNS lookups display, so the definitive configured record is the one shown in the Cloudflare DNS dashboard.
 
-## Step 4 — Verify the application is publicly accessible
+## Step 4 : Verify the application is publicly accessible
 
 Before enabling Access, we need a baseline. Open the [demo at lab.retechnotes.online](https://lab.retechnotes.online/) in a private or incognito browser window:
 
@@ -163,7 +163,7 @@ We have deployed a sample application and made it available under a custom domai
 
 At this stage, our lab application is public. We have not yet restricted who can access it.
 
-## Step 5 — Configure Cloudflare Zero Trust Access
+## Step 5 : Configure Cloudflare Zero Trust Access
 
 Now that our application is publicly accessible, let's
 understand how Cloudflare Access can protect it.
@@ -246,7 +246,7 @@ Cloudflare Access follows a deny-by-default approach.
 Users must satisfy an applicable Allow policy to
 access the application.
 
-## Step 6 — Understand the authentication flow
+## Step 6 : Understand the authentication flow
 
 Once the configuration is complete, open the
 application in an incognito browser window:
@@ -313,7 +313,7 @@ code was sent even for an unauthorized email address.
 This prevents the login page from revealing which
 email addresses are permitted.
 
-## Step 7 — Prevent access through alternative URLs
+## Step 7 : Prevent access through alternative URLs
 
 An important security consideration when protecting
 Cloudflare Pages is that the application may have
